@@ -11,3 +11,7 @@ dbt_packages/
 logs/
 # dbt local anonymous usage id
 .user.yml
+
+# Tableau lock and backup files
+.~*
+*.twbr
