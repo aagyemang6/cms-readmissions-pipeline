@@ -1,6 +1,6 @@
 # Hospital Readmissions Analytics Pipeline
 
-**Status: in progress.** The pipeline and the analysis are done (28 data tests, all passing). The Tableau dashboard is being built; its data and plan are in `dashboard/`.
+**Status:** the pipeline, analysis and Tableau dashboard are done (28 data tests, all passing). Publishing the dashboard to Tableau Public is the last step.
 
 ## Key findings
 
@@ -35,7 +35,7 @@ The readmissions data covers 3,055 hospitals and 6 conditions, measured from Jul
 
 ```
 CMS CSV files  ->  load_cms.py  ->  BigQuery (cms_raw)  ->  dbt staging  ->  dbt marts      ->  Tableau
-                                    raw text copy           typed, tested    fact + dimension    (next)
+                                    raw text copy           typed, tested    fact + dimension    dashboard
 ```
 
 1. **Load.** `load_cms.py` loads each file into BigQuery untouched, with every column as text. The script replaces the tables on each run, so it is safe to re-run.
@@ -45,7 +45,12 @@ CMS CSV files  ->  load_cms.py  ->  BigQuery (cms_raw)  ->  dbt staging  ->  dbt
    - `dim_hospitals`: one row per hospital (5,472 rows) with location, ownership group and star rating.
    - `agg_hospital_readmissions`: one row per hospital in the program (3,055 rows), with its conditions rolled up and attributes attached, for the dashboard.
 4. **Analyze.** SQL in `analyses/`, one file per question, versioned with the project.
-5. **Visualize (next).** A Tableau Public dashboard.
+5. **Visualize.** A one-page Tableau dashboard (`dashboard/us_hospital_readmissions.twb`) for a hospital quality or operations leader:
+   - **Three headline numbers:** 3,055 hospitals in the program, 48.1% of published ratios worse than expected, and 221 hospitals worse than expected on every condition measured.
+   - **A state map** and **a star rating chart** showing readmissions above or below expected, in orange and blue around "as expected".
+   - **An ownership by condition heatmap,** where the for-profit row is the highest in every column.
+   - **The list of the 221 consistently worse hospitals,** worst first. Clicking a state on the map filters the list, and an ownership filter applies to the map, star chart and list.
+   - Every number matches the SQL analysis in `analyses/`.
 
 ## Data quality notes
 
@@ -66,7 +71,7 @@ models/marts/            fact, dimension and hospital summary tables, plus tests
 analyses/                analysis queries and FINDINGS.md
 tests/                   business-rule tests that span columns
 export_for_tableau.py    exports the dashboard tables to CSV (Tableau Public cannot read BigQuery)
-dashboard/               dashboard data files and plan
+dashboard/               Tableau workbook, its data files and the design plan
 ```
 
 ## Run it yourself
