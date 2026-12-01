@@ -1,6 +1,8 @@
 # Hospital Readmissions Analytics Pipeline
 
-**Status:** the pipeline, analysis and Tableau dashboard are done (28 data tests, all passing). Publishing the dashboard to Tableau Public is the last step.
+**Live dashboard:** [U.S. Hospital Readmissions on Tableau Public](https://public.tableau.com/app/profile/anthony.agyemang/viz/us_hospital_readmissions/ReadmissionsDashboard)
+
+**Status:** complete. Pipeline, analysis and dashboard are done, with 28 data tests, all passing.
 
 ## Key findings
 
@@ -45,7 +47,7 @@ CMS CSV files  ->  load_cms.py  ->  BigQuery (cms_raw)  ->  dbt staging  ->  dbt
    - `dim_hospitals`: one row per hospital (5,472 rows) with location, ownership group and star rating.
    - `agg_hospital_readmissions`: one row per hospital in the program (3,055 rows), with its conditions rolled up and attributes attached, for the dashboard.
 4. **Analyze.** SQL in `analyses/`, one file per question, versioned with the project.
-5. **Visualize.** A one-page Tableau dashboard (`dashboard/us_hospital_readmissions.twb`) for a hospital quality or operations leader:
+5. **Visualize.** A one-page Tableau dashboard ([live on Tableau Public](https://public.tableau.com/app/profile/anthony.agyemang/viz/us_hospital_readmissions/ReadmissionsDashboard); workbook in `dashboard/us_hospital_readmissions.twb`) for a hospital quality or operations leader:
    - **Three headline numbers:** 3,055 hospitals in the program, 48.1% of published ratios worse than expected, and 221 hospitals worse than expected on every condition measured.
    - **A state map** and **a star rating chart** showing readmissions above or below expected, in orange and blue around "as expected".
    - **An ownership by condition heatmap,** where the for-profit row is the highest in every column.
