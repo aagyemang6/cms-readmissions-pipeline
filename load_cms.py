@@ -13,6 +13,7 @@ Each is read into a header and rows of text, then sent to BigQuery the same way.
 import csv
 import io
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -20,14 +21,14 @@ from pathlib import Path
 import google.auth
 from google.cloud import bigquery
 
-PROJECT = "cms-readmissions"
+# Google Cloud project: set GCP_PROJECT to use your own
+PROJECT = os.environ.get("GCP_PROJECT", "cms-readmissions")
 DATASET = "cms_raw"
 
 # file path (inside the data folder) -> (BigQuery table name, format)
 FILES = {
     "Hospital_General_Information_2.csv": ("hospital_general_information", "csv"),
     "FY_2026_Hospital_Readmissions_Reduction_Program_Hospital.csv": ("hrrp_readmissions", "csv"),
-    "Unplanned_Hospital_Visits-Hospital.csv": ("unplanned_hospital_visits", "csv"),
     # FY 2026 IPPS final rule: each hospital's HRRP payment adjustment factor
     "hrrp_supplemental/FR FY 2026.txt": ("hrrp_payment_adjustments", "tsv_titled"),
     # FY 2026 IPPS final rule impact file: cases, case mix and wage index per hospital

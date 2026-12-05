@@ -33,8 +33,8 @@ select
     payment_adjustment_factor < 1 as is_penalized,
 
     conditions_measured >= 3
-        and conditions_worse_than_expected = conditions_measured as is_consistently_worse,
+    and conditions_worse_than_expected = conditions_measured as is_consistently_worse,
     conditions_measured >= 3
-        and conditions_clearly_worse = conditions_measured as is_consistently_clearly_worse
+    and conditions_clearly_worse = conditions_measured as is_consistently_clearly_worse
 
 from per_hospital_year

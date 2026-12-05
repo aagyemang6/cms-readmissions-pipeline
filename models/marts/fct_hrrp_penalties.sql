@@ -50,7 +50,9 @@ joined as (
         inpatient.total_medicare_payments,
 
         -- labor share is 66% where the wage index is above 1.0 and 62% otherwise (FY 2026 rule)
-        if(impact.wage_index > 1, {{ var('ipps_labor_share_high_wage') }}, {{ var('ipps_labor_share_low_wage') }}) as labor_share
+        if(
+            impact.wage_index > 1, {{ var('ipps_labor_share_high_wage') }}, {{ var('ipps_labor_share_low_wage') }}
+        ) as labor_share
 
     from adjustments
     left join impact using (facility_id)

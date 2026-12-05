@@ -14,9 +14,9 @@ with paired as (
         a.facility_id,
         avg(a.excess_readmission_ratio) as ratio_fy2023,
         avg(b.excess_readmission_ratio) as ratio_fy2026
-    from {{ ref('fct_hrrp_history') }} a
-    join {{ ref('fct_hrrp_history') }} b
-        on b.facility_id = a.facility_id and b.condition = a.condition and b.fiscal_year = 2026 and b.is_reportable
+    from {{ ref('fct_hrrp_history') }} as a
+    join {{ ref('fct_hrrp_history') }} as b
+    on a.facility_id = b.facility_id and a.condition = b.condition and b.fiscal_year = 2026 and b.is_reportable
     where a.fiscal_year = 2023 and a.is_reportable
     group by 1
     having count(*) >= 3
@@ -26,7 +26,8 @@ line as (
     -- least squares line through every hospital: ratio_fy2026 = intercept + slope x ratio_fy2023
     select
         covar_samp(ratio_fy2023, ratio_fy2026) / var_samp(ratio_fy2023) as slope,
-        avg(ratio_fy2026) - covar_samp(ratio_fy2023, ratio_fy2026) / var_samp(ratio_fy2023) * avg(ratio_fy2023) as intercept
+        avg(ratio_fy2026)
+        - covar_samp(ratio_fy2023, ratio_fy2026) / var_samp(ratio_fy2023) * avg(ratio_fy2023) as intercept
     from paired
 ),
 
@@ -39,37 +40,58 @@ flags as (
         f26.is_consistently_clearly_worse as clearly_worse_fy2026,
         f23.penalty_pct as penalty_pct_fy2023,
         f26.penalty_pct as penalty_pct_fy2026
-    from paired p
-    join {{ ref('agg_hrrp_history_hospitals') }} f23 on f23.facility_id = p.facility_id and f23.fiscal_year = 2023
-    join {{ ref('agg_hrrp_history_hospitals') }} f26 on f26.facility_id = p.facility_id and f26.fiscal_year = 2026
+    from paired as p
+    join {{ ref('agg_hrrp_history_hospitals') }} as f23 on p.facility_id = f23.facility_id and f23.fiscal_year = 2023
+    join {{ ref('agg_hrrp_history_hospitals') }} as f26 on p.facility_id = f26.facility_id and f26.fiscal_year = 2026
 ),
 
 hospital_groups as (
-    select 'A. Clearly worse on every condition in FY 2023' as hospital_group, * from flags where clearly_worse_fy2023
+    select
+        'A. Clearly worse on every condition in FY 2023' as hospital_group,
+        *
+    from flags
+    where clearly_worse_fy2023
     union all
-    select 'B. Worse on every condition in FY 2023', * from flags where worse_fy2023
+    select
+        'B. Worse on every condition in FY 2023' as hospital_group,
+        *
+    from flags
+    where worse_fy2023
     union all
-    select 'C. Clearly worse on every condition in FY 2026', * from flags where clearly_worse_fy2026
+    select
+        'C. Clearly worse on every condition in FY 2026' as hospital_group,
+        *
+    from flags
+    where clearly_worse_fy2026
     union all
-    select 'D. Worse on every condition in FY 2026', * from flags where worse_fy2026
+    select
+        'D. Worse on every condition in FY 2026' as hospital_group,
+        *
+    from flags
+    where worse_fy2026
     union all
-    select 'E. All hospitals', * from flags
+    select
+        'E. All hospitals' as hospital_group,
+        *
+    from flags
 )
 
 select
-    hospital_group,
+    g.hospital_group,
     count(*) as hospitals,
-    round(avg(ratio_fy2023), 4) as avg_ratio_fy2023,
-    round(avg(ratio_fy2026), 4) as avg_ratio_fy2026,
+    round(avg(g.ratio_fy2023), 4) as avg_ratio_fy2023,
+    round(avg(g.ratio_fy2026), 4) as avg_ratio_fy2026,
     -- what the line through all hospitals predicts for this group in FY 2026
-    round(avg(line.intercept + line.slope * ratio_fy2023), 4) as predicted_fy2026,
-    round(avg(ratio_fy2026) - avg(line.intercept + line.slope * ratio_fy2023), 4) as actual_minus_predicted,
-    round(100 * avg(cast(worse_fy2023 as int64)), 1) as pct_worse_fy2023,
-    round(100 * avg(cast(worse_fy2026 as int64)), 1) as pct_worse_fy2026,
-    round(100 * avg(cast(clearly_worse_fy2026 as int64)), 1) as pct_clearly_worse_fy2026,
-    round(avg(penalty_pct_fy2023), 2) as avg_penalty_pct_fy2023,
-    round(avg(penalty_pct_fy2026), 2) as avg_penalty_pct_fy2026
-from hospital_groups
+    round(avg(line.intercept + line.slope * g.ratio_fy2023), 4) as predicted_fy2026,
+    round(
+        avg(g.ratio_fy2026) - avg(line.intercept + line.slope * g.ratio_fy2023), 4
+    ) as actual_minus_predicted,
+    round(100 * avg(cast(g.worse_fy2023 as int64)), 1) as pct_worse_fy2023,
+    round(100 * avg(cast(g.worse_fy2026 as int64)), 1) as pct_worse_fy2026,
+    round(100 * avg(cast(g.clearly_worse_fy2026 as int64)), 1) as pct_clearly_worse_fy2026,
+    round(avg(g.penalty_pct_fy2023), 2) as avg_penalty_pct_fy2023,
+    round(avg(g.penalty_pct_fy2026), 2) as avg_penalty_pct_fy2026
+from hospital_groups as g
 cross join line
 group by 1
 order by 1;

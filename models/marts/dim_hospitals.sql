@@ -80,7 +80,9 @@ final as (
             when hospital_ownership like 'Government%' or hospital_ownership = 'Tribal' then 'Government'
         end as ownership_group,
 
-        facility_id in (select facility_id from readmission_hospitals) as is_in_readmissions_program
+        combined.facility_id in (
+            select readmission_hospitals.facility_id from readmission_hospitals
+        ) as is_in_readmissions_program
 
     from combined
 

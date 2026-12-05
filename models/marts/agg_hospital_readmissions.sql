@@ -23,7 +23,9 @@ penalties as (
 fy2023 as (
 
     -- the same flag three years earlier, from discharges that share nothing with FY 2026
-    select facility_id, is_consistently_worse as is_consistently_worse_fy2023
+    select
+        facility_id,
+        is_consistently_worse as is_consistently_worse_fy2023
     from {{ ref('agg_hrrp_history_hospitals') }}
     where fiscal_year = 2023
 
@@ -74,15 +76,17 @@ final as (
         per_hospital.total_discharges,
 
         -- a hospital with ratios for at least 3 conditions, all worse than expected
-        per_hospital.conditions_measured >= 3
+        (
+            per_hospital.conditions_measured >= 3
             and per_hospital.conditions_worse_than_expected = per_hospital.conditions_measured
-            as is_consistently_worse,
+        ) as is_consistently_worse,
 
         -- the stricter version: every measured condition clearly worse (ratio above the threshold).
         -- A subset of is_consistently_worse that chance explains far less of.
-        per_hospital.conditions_measured >= 3
+        (
+            per_hospital.conditions_measured >= 3
             and per_hospital.conditions_clearly_worse = per_hospital.conditions_measured
-            as is_consistently_clearly_worse,
+        ) as is_consistently_clearly_worse,
 
         -- FY 2026 penalty (NULL for hospitals not in the payment file, such as Maryland's)
         penalties.payment_adjustment_factor,
@@ -93,10 +97,11 @@ final as (
         -- worse than expected on every condition in FY 2023 too (NULL if not in the FY 2023 program).
         -- Being flagged in two periods with no shared discharges is much less likely to be luck.
         fy2023.is_consistently_worse_fy2023,
-        coalesce(fy2023.is_consistently_worse_fy2023, false)
+        (
+            coalesce(fy2023.is_consistently_worse_fy2023, false)
             and per_hospital.conditions_measured >= 3
             and per_hospital.conditions_worse_than_expected = per_hospital.conditions_measured
-            as is_consistently_worse_both_periods
+        ) as is_consistently_worse_both_periods
 
     from per_hospital
     inner join hospitals using (facility_id)  -- safe: the relationships test guarantees a match

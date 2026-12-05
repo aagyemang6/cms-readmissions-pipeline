@@ -28,7 +28,9 @@ final as (
         coalesce(eligible_discharges >= 25 and excess_readmission_ratio is not null, false) as is_reportable,
 
         if(eligible_discharges >= 25, excess_readmission_ratio > 1, null) as is_worse_than_expected,
-        if(eligible_discharges >= 25, excess_readmission_ratio > {{ var('clearly_worse_ratio_threshold') }}, null) as is_clearly_worse
+        if(
+            eligible_discharges >= 25, excess_readmission_ratio > {{ var('clearly_worse_ratio_threshold') }}, null
+        ) as is_clearly_worse
 
     from history
 

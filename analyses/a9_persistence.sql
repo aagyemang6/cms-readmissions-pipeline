@@ -9,11 +9,11 @@ select
     count(*) as hospitals,
     round(corr(a.excess_readmission_ratio, b.excess_readmission_ratio), 3) as corr_fy2023_fy2026,
     round(corr(c.excess_readmission_ratio, b.excess_readmission_ratio), 3) as corr_fy2025_fy2026_overlapping
-from {{ ref('fct_hrrp_history') }} a
-join {{ ref('fct_hrrp_history') }} b
-    on b.facility_id = a.facility_id and b.condition = a.condition and b.fiscal_year = 2026 and b.is_reportable
-left join {{ ref('fct_hrrp_history') }} c
-    on c.facility_id = a.facility_id and c.condition = a.condition and c.fiscal_year = 2025 and c.is_reportable
+from {{ ref('fct_hrrp_history') }} as a
+join {{ ref('fct_hrrp_history') }} as b
+on a.facility_id = b.facility_id and a.condition = b.condition and b.fiscal_year = 2026 and b.is_reportable
+left join {{ ref('fct_hrrp_history') }} as c
+on a.facility_id = c.facility_id and a.condition = c.condition and c.fiscal_year = 2025 and c.is_reportable
 where a.fiscal_year = 2023 and a.is_reportable
 group by 1
 order by 3 desc;
@@ -25,13 +25,14 @@ with paired as (
         count(*) as shared_conditions,
         avg(a.excess_readmission_ratio) as ratio_fy2023,
         avg(b.excess_readmission_ratio) as ratio_fy2026
-    from {{ ref('fct_hrrp_history') }} a
-    join {{ ref('fct_hrrp_history') }} b
-        on b.facility_id = a.facility_id and b.condition = a.condition and b.fiscal_year = 2026 and b.is_reportable
+    from {{ ref('fct_hrrp_history') }} as a
+    join {{ ref('fct_hrrp_history') }} as b
+    on a.facility_id = b.facility_id and a.condition = b.condition and b.fiscal_year = 2026 and b.is_reportable
     where a.fiscal_year = 2023 and a.is_reportable
     group by 1
     having count(*) >= 3
 )
+
 select
     count(*) as hospitals,
     round(corr(ratio_fy2023, ratio_fy2026), 3) as corr_hospital_average,

@@ -122,7 +122,7 @@ The same holds in the other direction: 282 hospitals are better than expected on
 | At the 3% maximum | 15 |
 | **Estimated total penalty** | **$336 million** |
 | Cross-check (cut applied to all 2024 Medicare inpatient payments) | $377 million, an overstatement by design |
-| Median penalty, penalized hospitals | $53,000 |
+| Median penalty, penalized hospitals | $55,000 |
 
 **Checks:** the count of 240 hospitals penalized 1% or more matches the figure published from CMS's FY 2026 data ([Becker's Hospital Review](https://www.beckershospitalreview.com/finance/cms-more-hospitals-to-face-higher-readmission-penalties-in-2026)). The cross-check is about 12% higher, as expected, because total payments include teaching, low-income and outlier add-ons that the penalty does not touch.
 
