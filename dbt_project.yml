@@ -13,6 +13,11 @@ vars:
   ipps_labor_share_high_wage: 0.66   # wage index above 1.0
   ipps_labor_share_low_wage: 0.62    # wage index 1.0 or below
 
+  # A ratio counts as "clearly worse" above this. About half of all ratios are above 1.0, and a quarter
+  # are within 0.02 of it, so 1.0 alone flags many hospitals by chance. At 1.03, about two thirds of the
+  # consistently worse hospitals are more than chance would produce (see analyses/chance_baseline.py).
+  clearly_worse_ratio_threshold: 1.03
+
 models:
   cms_readmissions:
     staging:

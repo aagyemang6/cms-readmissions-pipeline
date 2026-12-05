@@ -26,6 +26,7 @@ per_hospital as (
         facility_id,
         count(excess_readmission_ratio) as conditions_measured,
         countif(is_worse_than_expected) as conditions_worse_than_expected,
+        countif(is_clearly_worse) as conditions_clearly_worse,
         round(avg(excess_readmission_ratio), 4) as avg_excess_readmission_ratio,
         round(max(excess_readmission_ratio), 4) as max_excess_readmission_ratio,
 
@@ -57,6 +58,7 @@ final as (
 
         per_hospital.conditions_measured,
         per_hospital.conditions_worse_than_expected,
+        per_hospital.conditions_clearly_worse,
         per_hospital.avg_excess_readmission_ratio,
         per_hospital.max_excess_readmission_ratio,
         per_hospital.worst_condition,
@@ -66,6 +68,12 @@ final as (
         per_hospital.conditions_measured >= 3
             and per_hospital.conditions_worse_than_expected = per_hospital.conditions_measured
             as is_consistently_worse,
+
+        -- the stricter version: every measured condition clearly worse (ratio above the threshold).
+        -- A subset of is_consistently_worse that chance explains far less of.
+        per_hospital.conditions_measured >= 3
+            and per_hospital.conditions_clearly_worse = per_hospital.conditions_measured
+            as is_consistently_clearly_worse,
 
         -- FY 2026 penalty (NULL for hospitals not in the payment file, such as Maryland's)
         penalties.payment_adjustment_factor,

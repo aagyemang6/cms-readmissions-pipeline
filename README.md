@@ -2,17 +2,17 @@
 
 **Live dashboard:** [U.S. Hospital Readmissions on Tableau Public](https://public.tableau.com/app/profile/anthony.agyemang/viz/us_hospital_readmissions/ReadmissionsDashboard)
 
-**Status:** complete. Pipeline, analysis and dashboard are done, with 42 data tests: 41 pass and 1 warns by design (see Data quality notes).
+**Status:** complete. Pipeline, analysis and dashboard are done, with 45 data tests: 44 pass and 1 warns by design (see Data quality notes).
 
 ## Key findings
 
 From 11,720 readmission ratios across 3,055 hospitals (July 2021 to June 2024), and each hospital's FY 2026 Medicare penalty. Full write-up with tables and limits: [analyses/FINDINGS.md](analyses/FINDINGS.md).
 
-- **Readmission penalties cost hospitals an estimated $336 million in FY 2026,** across 2,304 penalized hospitals. The 221 hospitals worse than expected on every condition are 7% of hospitals but 17% of the dollars ($58 million), about $267,000 each.
+- **Readmission penalties cost hospitals an estimated $336 million in FY 2026,** across 2,304 penalized hospitals. **58 hospitals clearly worse than expected on every condition are 2% of hospitals but 9% of the dollars** ($30 million, about $510,000 each).
 - **Star rating is the strongest signal.** One-star hospitals average 4.8% more readmissions than expected; five-star hospitals 3.2% fewer.
 - **For-profit hospitals do worse on every one of the six conditions.** The gap is small (about 1.7% more readmissions than expected, against non-profits) but consistent.
 - **Geography matters.** Massachusetts and New Jersey have the highest averages; Utah, Oregon and Washington the lowest.
-- **221 hospitals (9%) are worse than expected on every condition they are measured on,** a manageable list for targeted follow-up programs.
+- **221 hospitals (9%) are worse than expected on every condition they are measured on, twice what chance would produce.** A permutation test shows about half that list could be luck, so a stricter list (every ratio above 1.03, 58 hospitals) is three times chance. Star rating predicts both lists; for-profit ownership does not predict the stricter one.
 
 These are associations, not causes.
 
@@ -51,7 +51,7 @@ CMS CSV files  ->  load_cms.py  ->  BigQuery (cms_raw)  ->  dbt staging  ->  dbt
    - `dim_hospitals`: one row per hospital (5,472 rows) with location, ownership group and star rating.
    - `fct_hrrp_penalties`: one row per hospital in the FY 2026 payment file (2,945 rows), with its payment adjustment factor and estimated penalty in dollars: (1 - factor) x estimated base operating DRG payments, where base payments = cases x case mix x the FY 2026 standardized amount, adjusted for local wages. The rates are dbt variables in `dbt_project.yml`.
    - `agg_hospital_readmissions`: one row per hospital in the program (3,055 rows), with its conditions rolled up, attributes and penalty attached, for the dashboard.
-4. **Analyze.** SQL in `analyses/`, one file per question, versioned with the project.
+4. **Analyze.** SQL in `analyses/`, one file per question, versioned with the project. `analyses/chance_baseline.py` runs a permutation test (1,000 shuffles, fixed seed) on the dashboard exports to measure how many consistently worse hospitals chance alone would produce.
 5. **Visualize.** A one-page Tableau dashboard ([live on Tableau Public](https://public.tableau.com/app/profile/anthony.agyemang/viz/us_hospital_readmissions/ReadmissionsDashboard); workbook in `dashboard/us_hospital_readmissions.twb`) for a hospital quality or operations leader:
    - **Three headline numbers:** 3,055 hospitals in the program, 48.1% of published ratios worse than expected, and 221 hospitals worse than expected on every condition measured.
    - **A state map** and **a star rating chart** showing readmissions above or below expected, in orange and blue around "as expected".
@@ -78,7 +78,7 @@ dbt_project.yml          dbt project settings
 profiles.yml             dbt connection settings (Google sign-in, no keys stored)
 models/staging/          one cleaning model per raw table, plus tests
 models/marts/            fact, dimension and hospital summary tables, plus tests
-analyses/                analysis queries and FINDINGS.md
+analyses/                analysis queries, the chance baseline test and FINDINGS.md
 tests/                   business-rule tests that span columns
 export_for_tableau.py    exports the dashboard tables to CSV (Tableau Public cannot read BigQuery)
 dashboard/               Tableau workbook, its data files and the design plan
