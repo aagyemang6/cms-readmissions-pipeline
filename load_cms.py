@@ -6,6 +6,7 @@ Usage: python load_cms.py <folder containing the CMS files>
 The files come in three formats:
 - CSV with the header on the first row (Provider Data Catalog downloads)
 - tab-separated text with a title line above the header (IPPS final rule files)
+- CSV with a title line above the header (the FY 2025 HRRP file)
 - a JSON array of records (data.cms.gov API downloads)
 Each is read into a header and rows of text, then sent to BigQuery the same way.
 """
@@ -31,6 +32,11 @@ FILES = {
     "hrrp_supplemental/FR FY 2026.txt": ("hrrp_payment_adjustments", "tsv_titled"),
     # FY 2026 IPPS final rule impact file: cases, case mix and wage index per hospital
     "impact_file/FY 2026 IPPS Final Rule Impact File.txt": ("ipps_impact_file", "tsv_titled"),
+    # HRRP payment files from earlier IPPS final rules, for the multi-year trend
+    "hrrp_supplemental_fy2025/508-Version-FR-FY-2025.csv": ("hrrp_payment_adjustments_fy2025", "csv_titled"),
+    "hrrp_supplemental_fy2024/508 version of FY2024_Final_Rule_Supplemental_File Variations FR FY 2024 tab .txt": (
+        "hrrp_payment_adjustments_fy2024", "tsv_titled"),
+    "hrrp_supplemental_fy2023/FY2023_FR_Supplemental_File FR FY 2023.txt": ("hrrp_payment_adjustments_fy2023", "tsv_titled"),
     # Medicare Inpatient Hospitals - by Provider, calendar year 2024 (data.cms.gov API)
     "inpatient_by_provider/inpatient_by_provider.json": ("medicare_inpatient_by_provider", "json"),
 }
@@ -49,12 +55,16 @@ def read_file(path: Path, file_format: str) -> tuple[list[str], list[list[str]]]
             rows = list(csv.reader(f))
         return rows[0], rows[1:]
 
-    if file_format == "tsv_titled":
-        # IPPS files are Windows-1252 text: line 1 is a title, line 2 the header.
-        with path.open(newline="", encoding="cp1252") as f:
-            rows = list(csv.reader(f, delimiter="\t"))
+    if file_format in ("tsv_titled", "csv_titled"):
+        # IPPS files: line 1 is a title, line 2 the header. The text files are Windows-1252.
+        if file_format == "tsv_titled":
+            with path.open(newline="", encoding="cp1252") as f:
+                rows = list(csv.reader(f, delimiter="\t"))
+        else:
+            with path.open(newline="", encoding="utf-8-sig") as f:
+                rows = list(csv.reader(f))
         headers, data = rows[1], rows[2:]
-        # drop the empty column made by the tab at the end of every line
+        # drop the empty column made by the separator at the end of every line
         keep = [i for i, h in enumerate(headers) if h.strip()]
         return [headers[i] for i in keep], [[r[i] if i < len(r) else "" for i in keep] for r in data]
 

@@ -2,13 +2,14 @@
 
 **Live dashboard:** [U.S. Hospital Readmissions on Tableau Public](https://public.tableau.com/app/profile/anthony.agyemang/viz/us_hospital_readmissions/ReadmissionsDashboard)
 
-**Status:** complete. Pipeline, analysis and dashboard are done, with 45 data tests: 44 pass and 1 warns by design (see Data quality notes).
+**Status:** complete. Pipeline, analysis and dashboard are done, with 57 data tests: 56 pass and 1 warns by design (see Data quality notes).
 
 ## Key findings
 
 From 11,720 readmission ratios across 3,055 hospitals (July 2021 to June 2024), and each hospital's FY 2026 Medicare penalty. Full write-up with tables and limits: [analyses/FINDINGS.md](analyses/FINDINGS.md).
 
 - **Readmission penalties cost hospitals an estimated $336 million in FY 2026,** across 2,304 penalized hospitals. **58 hospitals clearly worse than expected on every condition are 2% of hospitals but 9% of the dollars** ($30 million, about $510,000 each).
+- **Being worst is only partly lasting.** Across FY 2023 and FY 2026, which share no discharges, about 40% of a hospital's distance from average carries over, and the FY 2023 worst hospitals improved only as much as regression to the mean predicts. **32 hospitals were worse on every condition in both periods** (1.8 times chance), carrying $18.7 million in penalties: the steadiest target list.
 - **Star rating is the strongest signal.** One-star hospitals average 4.8% more readmissions than expected; five-star hospitals 3.2% fewer.
 - **For-profit hospitals do worse on every one of the six conditions.** The gap is small (about 2 points more readmissions than expected, against non-profits) but consistent, and a weighted regression shows it **survives controls for state, hospital size and the share of low-income patients.** It does not single out the very worst hospitals.
 - **Geography matters.** Massachusetts and New Jersey have the highest averages; Utah, Oregon and Washington the lowest.
@@ -24,7 +25,7 @@ Medicare reduces payments to hospitals with excess readmissions by up to 3% unde
 
 ## Data
 
-Six public CMS files. Three from the CMS Provider Data Catalog ([data.cms.gov/provider-data](https://data.cms.gov/provider-data)), two from the [FY 2026 IPPS final rule](https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/fy-2026-ipps-final-rule-home-page), and one from [data.cms.gov](https://data.cms.gov/provider-summary-by-type-of-service/medicare-inpatient-hospitals/medicare-inpatient-hospitals-by-provider):
+Nine public CMS files. Three from the CMS Provider Data Catalog ([data.cms.gov/provider-data](https://data.cms.gov/provider-data)), five from IPPS final rules ([FY 2026 page](https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/fy-2026-ipps-final-rule-home-page); FY 2023 to FY 2025 on CMS's [archived supplemental files page](https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/archived-supplemental-data-files)), and one from [data.cms.gov](https://data.cms.gov/provider-summary-by-type-of-service/medicare-inpatient-hospitals/medicare-inpatient-hospitals-by-provider):
 
 | File | Rows | One row is |
 |---|---|---|
@@ -34,6 +35,7 @@ Six public CMS files. Three from the CMS Provider Data Catalog ([data.cms.gov/pr
 | HRRP Supplemental Data File (FY 2026 IPPS final rule) | 2,945 | one hospital, with its payment adjustment factor |
 | FY 2026 IPPS Final Rule Impact File | 3,103 | one hospital, with its Medicare cases, case mix and wage index |
 | Medicare Inpatient Hospitals - by Provider (2024) | 3,044 | one hospital, with its total Medicare inpatient payments |
+| HRRP Supplemental Data Files, FY 2023 to FY 2025 (earlier IPPS final rules) | about 3,000 each | one hospital for one program year, for the trend |
 
 The readmissions data covers 3,055 hospitals and 6 conditions, measured from July 2021 to June 2024.
 
@@ -50,7 +52,8 @@ CMS CSV files  ->  load_cms.py  ->  BigQuery (cms_raw)  ->  dbt staging  ->  dbt
    - `fct_readmissions`: one row per hospital per condition (18,330 rows) with the readmission measures and the business rules, such as whether a hospital is worse than expected.
    - `dim_hospitals`: one row per hospital (5,472 rows) with location, ownership group and star rating.
    - `fct_hrrp_penalties`: one row per hospital in the FY 2026 payment file (2,945 rows), with its payment adjustment factor and estimated penalty in dollars: (1 - factor) x estimated base operating DRG payments, where base payments = cases x case mix x the FY 2026 standardized amount, adjusted for local wages. The rates are dbt variables in `dbt_project.yml`.
-   - `agg_hospital_readmissions`: one row per hospital in the program (3,055 rows), with its conditions rolled up, attributes and penalty attached, for the dashboard.
+   - `fct_hrrp_history` and `agg_hrrp_history_hospitals`: the FY 2023 to FY 2026 payment files stacked, per hospital per condition per year and per hospital per year, with the same flags as the current models. A test checks that they rebuild FY 2026 exactly as the current models do.
+   - `agg_hospital_readmissions`: one row per hospital in the program (3,055 rows), with its conditions rolled up, attributes, penalty and FY 2023 flag attached, for the dashboard.
 4. **Analyze.** SQL in `analyses/`, one file per question, versioned with the project. `analyses/ownership_regression.py` fits a weighted regression with standard errors clustered by hospital, to test whether the ownership gap survives other explanations. `analyses/chance_baseline.py` runs a permutation test (1,000 shuffles, fixed seed) on the dashboard exports to measure how many consistently worse hospitals chance alone would produce.
 5. **Visualize.** A one-page Tableau dashboard ([live on Tableau Public](https://public.tableau.com/app/profile/anthony.agyemang/viz/us_hospital_readmissions/ReadmissionsDashboard); workbook in `dashboard/us_hospital_readmissions.twb`) for a hospital quality or operations leader:
    - **Three headline numbers:** 3,055 hospitals in the program, 48.1% of published ratios worse than expected, and 221 hospitals worse than expected on every condition measured.
@@ -91,7 +94,7 @@ You need Python 3.10 to 3.14, a Google Cloud project with BigQuery, and the Goog
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python load_cms.py cms_data        # after downloading the six files into cms_data/ (paths in load_cms.py)
+.venv/bin/python load_cms.py cms_data        # after downloading the nine files into cms_data/ (paths in load_cms.py)
 .venv/bin/dbt build --profiles-dir .
 ```
 

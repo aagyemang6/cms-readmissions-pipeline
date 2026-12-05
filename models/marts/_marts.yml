@@ -84,6 +84,12 @@ models:
           three times what chance would produce.
         data_tests:
           - not_null
+      - name: is_consistently_worse_both_periods
+        description: >
+          True when the hospital is consistently worse in FY 2026 and was also consistently worse in
+          FY 2023, two periods with no shared discharges. The steadiest signal of a real problem.
+        data_tests:
+          - not_null
       - name: est_penalty_dollars
         description: Estimated FY 2026 HRRP penalty in dollars, from fct_hrrp_penalties. NULL for hospitals not in the FY 2026 payment file (Maryland, and hospitals since closed).
 
@@ -121,3 +127,46 @@ models:
         description: (1 - payment adjustment factor) x estimated base operating DRG payments.
       - name: penalty_dollars_upper_bound
         description: The same cut applied to total 2024 Medicare inpatient payments. A cross-check, and an overstatement.
+
+  - name: fct_hrrp_history
+    description: >
+      One row per hospital per condition per HRRP program year, FY 2023 to FY 2026, from the four
+      payment files. Ratios with fewer than 25 eligible discharges are kept but marked
+      is_reportable = false and left out of the flags. FY 2023 has no pneumonia rows.
+    columns:
+      - name: history_id
+        description: Fiscal year, facility ID and condition. Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: fiscal_year
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2023, 2024, 2025, 2026]
+                quote: false
+      - name: is_reportable
+        description: True with at least 25 eligible discharges and a ratio, the rule CMS uses to publish and penalize.
+        data_tests:
+          - not_null
+
+  - name: agg_hrrp_history_hospitals
+    description: >
+      One row per hospital per program year, FY 2023 to FY 2026, with the same consistently-worse
+      flags as agg_hospital_readmissions and the year's payment adjustment factor.
+    columns:
+      - name: hospital_year_id
+        description: Fiscal year and facility ID. Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: payment_adjustment_factor
+        data_tests:
+          - not_null
+      - name: is_consistently_worse
+        data_tests:
+          - not_null
+      - name: is_consistently_clearly_worse
+        data_tests:
+          - not_null
