@@ -16,6 +16,14 @@ sources:
         description: >
           FY 2026 IPPS final rule, HRRP supplemental data file. One row per hospital with its
           payment adjustment factor, plus a trailing "End of worksheet" row from the source file.
+      - name: hrrp_payment_adjustments_fy2025
+        description: FY 2025 IPPS final rule, HRRP supplemental data file (discharges July 2020 to June 2023).
+      - name: hrrp_payment_adjustments_fy2024
+        description: FY 2024 IPPS final rule, HRRP supplemental data file (discharges July 2019 to June 2022, minus January to June 2020).
+      - name: hrrp_payment_adjustments_fy2023
+        description: >
+          FY 2023 IPPS final rule, HRRP supplemental data file (discharges July 2018 to June 2021, minus
+          January to June 2020). Five conditions: CMS suppressed the pneumonia measure for FY 2023 because of COVID-19.
       - name: ipps_impact_file
         description: FY 2026 IPPS final rule impact file. One row per IPPS hospital with cases, case mix and wage index.
       - name: medicare_inpatient_by_provider

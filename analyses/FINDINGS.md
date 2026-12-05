@@ -4,7 +4,7 @@
 
 **Data:** CMS Hospital Readmissions Reduction Program, FY 2026 (discharges from July 2021 to June 2024). 3,055 hospitals, 6 conditions, 11,720 published excess readmission ratios. A ratio above 1.0 means more readmissions than CMS expected for that hospital's patients.
 
-**Method:** the SQL for every number below is in this folder (`a1` to `a7`), plus `chance_baseline.py` for the chance test in section 4 and `ownership_regression.py` for the regression in section 2. Hospital-level comparisons use one value per hospital, the average of its condition ratios, and include only the 2,392 hospitals measured on at least 3 conditions. Ranges are 95% confidence intervals for the group average.
+**Method:** the SQL for every number below is in this folder (`a1` to `a7`), plus `chance_baseline.py` for the chance test in section 4 and `ownership_regression.py` for the regression in section 2. Section 6 adds the FY 2023 to FY 2025 payment files (`a8` to `a10`). Hospital-level comparisons use one value per hospital, the average of its condition ratios, and include only the 2,392 hospitals measured on at least 3 conditions. Ranges are 95% confidence intervals for the group average.
 
 ## Summary
 
@@ -14,6 +14,7 @@
 2. **For-profit hospitals are worse than expected more often, on every one of the six conditions.** Their average ratio is 1.016 (1.012 to 1.021), against 0.999 for non-profits (0.997 to 1.001). The ranges do not overlap, so this is unlikely to be chance, but the gap is small: about 1.7% more readmissions than expected. **It survives controls for state, hospital size and the share of low-income patients** (about 2 points, weighted by volume), so it is not explained by where for-profit hospitals are or whom they serve. See the regression in section 2.
 3. **Geography matters.** Massachusetts, New Jersey, Florida and Illinois have the highest averages; Utah, Oregon, Washington, Colorado and the Upper Midwest the lowest.
 4. **221 hospitals (9%) are worse than expected on every condition measured, twice what chance would produce (about 111).** So the pattern is real, but about half the list could be luck. A stricter list of **58 hospitals, clearly worse (ratio above 1.03) on every condition,** is three times chance. They carry 9% of penalty dollars ($30 million, about $510,000 each) and average 2.1 stars. The for-profit link does not hold on the stricter list.
+5. **Being worst is only partly a lasting trait.** Comparing FY 2023 with FY 2026, which share no discharges, about 40% of a hospital's distance from average carries over. The FY 2023 worst hospitals improved, but by no more than regression to the mean predicts. **32 hospitals were worse on every condition in both periods** (1.8 times chance), a short list of likely lasting problems carrying $18.7 million in FY 2026 penalties.
 
 ## 1. Star rating
 
@@ -140,13 +141,69 @@ All 218 consistently worse hospitals in the payment file are penalized. (3 of th
 
 **Penalty is not the same as "worse than expected".** CMS penalizes a hospital for a condition when its ratio is above the **median of its peer group** (hospitals with a similar share of low-income patients), not above 1.0. That is why 78% of hospitals are penalized, while 48% of ratios are above 1.0. Average cuts are nearly the same in all five peer groups (0.33% to 0.37%), as the peer grouping intends.
 
+## 6. Over time: FY 2023 to FY 2026
+
+**Data:** the HRRP payment files for FY 2023, FY 2024 and FY 2025, added to FY 2026 (models `fct_hrrp_history` and `agg_hrrp_history_hospitals`; SQL in `a8` to `a10`). A test checks that the history models rebuild FY 2026 exactly as the current models do.
+
+**The overlap matters.** Each year's ratio covers three years of discharges, so neighbouring years share two thirds of their data:
+
+| Program year | Discharges measured |
+|---|---|
+| FY 2023 | Jul 2018 to Jun 2021 (minus Jan to Jun 2020) |
+| FY 2024 | Jul 2019 to Jun 2022 (minus Jan to Jun 2020) |
+| FY 2025 | Jul 2020 to Jun 2023 |
+| FY 2026 | Jul 2021 to Jun 2024 |
+
+**FY 2023 and FY 2026 share no discharges**, so they are the fair before-and-after pair. FY 2023 has no pneumonia (CMS suppressed it because of COVID-19), so comparisons across the two use the other five conditions.
+
+### The program, year by year (`a8`)
+
+| Program year | Hospitals | Penalized | Penalized 1% or more | At 3% cap | Average cut | Consistently worse | Clearly worse |
+|---|---|---|---|---|---|---|---|
+| FY 2023 | 3,044 | 74.7% | 231 | 17 | 0.32% | 221 | 57 |
+| FY 2024 | 3,037 | 77.6% | 227 | 9 | 0.33% | 216 | 51 |
+| FY 2025 | 2,980 | 78.6% | 208 | 11 | 0.32% | 214 | 62 |
+| FY 2026 | 2,945 | 78.2% | 240 | 15 | 0.34% | 218 | 58 |
+
+The program is stable: about three quarters of hospitals penalized, an average cut of about a third of a percent. **This cannot show whether readmissions fell nationally.** The ratio compares each hospital with what is expected *given national performance*, so its average stays near 1.0 every year (1.000 to 1.006 for every condition and year). It measures relative standing, not national progress.
+
+### Is performance a lasting trait? (`a9`)
+
+| Condition | FY 2023 vs FY 2026 (no shared discharges) | FY 2025 vs FY 2026 (overlapping) |
+|---|---|---|
+| Heart failure | 0.39 | 0.79 |
+| Heart attack | 0.31 | 0.76 |
+| COPD | 0.22 | 0.75 |
+| Hip/knee replacement | 0.21 | 0.73 |
+| Bypass surgery (CABG) | 0.20 | 0.74 |
+
+These are correlations between a hospital's ratio in one period and the next. **Over separate periods they are modest (0.20 to 0.39)**. The overlapping pair looks far steadier (about 0.75), but mostly because it reuses the same discharges. At hospital level, averaging the conditions, the correlation is 0.40, and the slope says **about 40% of a hospital's distance from average carries over three years; the other 60% fades.** Heart failure, the highest-volume condition, is the most persistent.
+
+### Do the worst hospitals improve? (`a10`)
+
+Hospitals picked for looking worst in one period will look better in the next even if nothing changes, because part of what put them at the bottom was luck (regression to the mean). So the test is not "did they improve?" but "did they improve more than a line through all hospitals predicts?" Hospitals with at least 3 conditions reportable in both periods (1,803):
+
+| Group | Hospitals | Ratio FY 2023 | Ratio FY 2026 | Predicted FY 2026 | Actual minus predicted | Still worse on every condition |
+|---|---|---|---|---|---|---|
+| Clearly worse on every condition in FY 2023 | 48 | 1.112 | 1.044 | 1.047 | -0.003 | 27% |
+| Worse on every condition in FY 2023 | 178 | 1.075 | 1.031 | 1.032 | -0.001 | 15% |
+| All hospitals | 1,803 | 1.003 | 1.003 | 1.003 | 0 | 7% |
+
+- **The FY 2023 worst hospitals improved, by almost exactly what regression to the mean predicts.** Their ratio fell from 1.112 to 1.044 and their average penalty from 1.23% to 0.89%, but there is no sign they improved faster than chance would make them appear to.
+- **They are still worse than average** (1.044 against 1.003), which is the 40% that carries over.
+- **Looking back from FY 2026:** of the 58 clearly worse hospitals, the 36 measurable in both periods averaged 1.055 in FY 2023, already worse than average, and 31% were consistently worse then, against 10% of all hospitals.
+
+### Worse in both periods
+
+**32 hospitals were worse than expected on every condition in both FY 2023 and FY 2026.** If the two periods were unrelated, about 17 would be (214 x 166 / 2,058 hospitals measurable in both). Being on the list in two periods with no shared discharges is the steadiest signal in this analysis that a problem is real and lasting. They carry $18.7 million in FY 2026 penalties (about $585,000 each), average 2.1 stars, and 10 of the 32 are for-profit (31%, against 17% overall, though the group is small). In `agg_hospital_readmissions` as `is_consistently_worse_both_periods`.
+
 ## Limits
 
 - **Association, not cause.** None of this shows that ownership or location causes readmissions.
 - **The ratio adjusts for patients' age and health, not for everything.** Differences in income, housing or support at home are only partly reflected.
 - **Penalty dollars are estimates.** They use FY 2024 Medicare fee-for-service volume as a stand-in for FY 2026, and the national standardized amount, so sole community hospitals paid on their own hospital-specific rate are approximated. 14 hospitals missing from the impact file have no dollar estimate (4 of them penalized). Maryland hospitals are exempt from the program and are not included.
 - **Small hospitals are excluded.** CMS does not publish ratios below 25 cases, so results describe hospitals with enough volume to measure.
-- **One period.** July 2021 to June 2024, which includes part of the COVID-19 pandemic.
+- **Overlapping periods.** Sections 1 to 5 use FY 2026 (July 2021 to June 2024, part of the COVID-19 pandemic). Section 6 compares it with FY 2023, which shares no discharges, but earlier program years overlap and COVID-19 affects both. The ratio is relative, so no section can say whether readmissions fell nationally.
 - **The hospital-level average treats each condition equally,** whatever its volume.
 - **Confidence intervals use a normal approximation** and treat hospitals as independent. The regression clusters by hospital, so a hospital's conditions are not treated as independent of each other.
 
@@ -154,6 +211,11 @@ All 218 consistently worse hospitals in the payment file are penalized. (3 of th
 
 For a hospital operations or quality team, three practical uses:
 
-1. **Start with the 58 hospitals clearly worse on every condition.** They are 2% of measured hospitals but 9% of penalty dollars ($30 million a year), each loses about $510,000 a year, and chance explains only about a third of the list. That is a budget for the discharge planning and follow-up calls that reduce readmissions. Extend to the full 221 next ($58 million, 17%), knowing that about half of those may simply have had an unlucky period.
+1. **Target in three tiers, starting where the evidence is strongest.**
+   - **The 32 hospitals worse on every condition in both FY 2023 and FY 2026:** $18.7 million a year in penalties, about $585,000 each, and flagged in two periods with no shared discharges.
+   - **Then the 58 clearly worse in FY 2026:** 2% of measured hospitals but 9% of penalty dollars ($30 million a year, about $510,000 each), with chance explaining only about a third of the list.
+   - **Then the full 221** ($58 million, 17%), knowing that about half may simply have had an unlucky period.
+
+   Those penalties are a budget for the discharge planning and follow-up calls that reduce readmissions. **Measure any such program against regression to the mean, not against the hospitals' own past.** Hospitals chosen because they were worst will look better three years later with no help at all (section 6). A program has worked only if they beat the predicted line, or a comparable group of untreated hospitals.
 2. **Use star rating as an early-warning screen** when no readmission data is at hand, such as for a newly acquired hospital.
 3. **Investigate the Northeast and Florida cluster, and the for-profit gap.** The gap is about 2 points, holds after controlling for state, size and patient income, and does not single out the worst hospitals: it is a broad, modest difference. Look into these with data this analysis lacks: discharge planning practices, follow-up appointment rates and patients' social risk.
