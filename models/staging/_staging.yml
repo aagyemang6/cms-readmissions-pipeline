@@ -56,3 +56,35 @@ models:
           - not_null
       - name: score
         description: The measure's value. Its unit depends on the measure (a rate, a ratio, or return days). NULL when CMS did not publish it.
+
+  - name: stg_hrrp_payment_adjustments
+    description: FY 2026 HRRP payment adjustment factor per hospital. One row per hospital.
+    columns:
+      - name: facility_id
+        data_tests:
+          - unique
+          - not_null
+      - name: peer_group
+        description: Quintile of dual proportion, 1 (lowest) to 5 (highest). Hospitals are compared only within their peer group.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+
+  - name: stg_ipps_impact
+    description: FY 2026 IPPS impact file fields used to estimate base operating DRG payments. One row per IPPS hospital.
+    columns:
+      - name: facility_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_medicare_inpatient
+    description: Total Medicare inpatient payments per hospital, calendar year 2024. One row per hospital.
+    columns:
+      - name: facility_id
+        data_tests:
+          - unique
+          - not_null

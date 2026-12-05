@@ -1,24 +1,38 @@
-"""Load the raw CMS CSV files into BigQuery, untouched, with every column as STRING.
+"""Load the raw CMS files into BigQuery, untouched, with every column as STRING.
 
 Cleaning and typing happen later in dbt (the "T" in ELT).
-Usage: python load_cms.py <folder containing the CSVs>
+Usage: python load_cms.py <folder containing the CMS files>
+
+The files come in three formats:
+- CSV with the header on the first row (Provider Data Catalog downloads)
+- tab-separated text with a title line above the header (IPPS final rule files)
+- a JSON array of records (data.cms.gov API downloads)
+Each is read into a header and rows of text, then sent to BigQuery the same way.
 """
 import csv
+import io
+import json
 import re
 import sys
 from pathlib import Path
 
-import pydata_google_auth
+import google.auth
 from google.cloud import bigquery
 
 PROJECT = "cms-readmissions"
 DATASET = "cms_raw"
 
-# CSV file name -> BigQuery table name
+# file path (inside the data folder) -> (BigQuery table name, format)
 FILES = {
-    "Hospital_General_Information_2.csv": "hospital_general_information",
-    "FY_2026_Hospital_Readmissions_Reduction_Program_Hospital.csv": "hrrp_readmissions",
-    "Unplanned_Hospital_Visits-Hospital.csv": "unplanned_hospital_visits",
+    "Hospital_General_Information_2.csv": ("hospital_general_information", "csv"),
+    "FY_2026_Hospital_Readmissions_Reduction_Program_Hospital.csv": ("hrrp_readmissions", "csv"),
+    "Unplanned_Hospital_Visits-Hospital.csv": ("unplanned_hospital_visits", "csv"),
+    # FY 2026 IPPS final rule: each hospital's HRRP payment adjustment factor
+    "hrrp_supplemental/FR FY 2026.txt": ("hrrp_payment_adjustments", "tsv_titled"),
+    # FY 2026 IPPS final rule impact file: cases, case mix and wage index per hospital
+    "impact_file/FY 2026 IPPS Final Rule Impact File.txt": ("ipps_impact_file", "tsv_titled"),
+    # Medicare Inpatient Hospitals - by Provider, calendar year 2024 (data.cms.gov API)
+    "inpatient_by_provider/inpatient_by_provider.json": ("medicare_inpatient_by_provider", "json"),
 }
 
 
@@ -28,29 +42,52 @@ def snake_case(header: str) -> str:
     return f"_{name}" if name[0].isdigit() else name
 
 
+def read_file(path: Path, file_format: str) -> tuple[list[str], list[list[str]]]:
+    """Return (headers, rows), all as text, for one file."""
+    if file_format == "csv":
+        with path.open(newline="", encoding="utf-8-sig") as f:
+            rows = list(csv.reader(f))
+        return rows[0], rows[1:]
+
+    if file_format == "tsv_titled":
+        # IPPS files are Windows-1252 text: line 1 is a title, line 2 the header.
+        with path.open(newline="", encoding="cp1252") as f:
+            rows = list(csv.reader(f, delimiter="\t"))
+        headers, data = rows[1], rows[2:]
+        # drop the empty column made by the tab at the end of every line
+        keep = [i for i, h in enumerate(headers) if h.strip()]
+        return [headers[i] for i in keep], [[r[i] if i < len(r) else "" for i in keep] for r in data]
+
+    if file_format == "json":
+        records = json.loads(path.read_text(encoding="utf-8"))
+        headers = list(records[0].keys())
+        return headers, [["" if r.get(h) is None else str(r.get(h)) for h in headers] for r in records]
+
+    raise ValueError(f"unknown format: {file_format}")
+
+
 def main(data_dir: Path) -> None:
-    # Opens a browser window once so you can sign in to Google and allow access.
-    credentials = pydata_google_auth.get_user_credentials(
-        ["https://www.googleapis.com/auth/bigquery"]
-    )
+    # Uses the same Google sign-in as dbt (gcloud application default credentials).
+    credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/bigquery"])
     client = bigquery.Client(project=PROJECT, credentials=credentials)
 
-    for file_name, table_name in FILES.items():
-        path = data_dir / file_name
-        with path.open(newline="", encoding="utf-8-sig") as f:
-            headers = next(csv.reader(f))
+    for file_name, (table_name, file_format) in FILES.items():
+        headers, rows = read_file(data_dir / file_name, file_format)
         schema = [bigquery.SchemaField(snake_case(h), "STRING") for h in headers]
+
+        # send every file to BigQuery as a plain UTF-8 CSV, so all formats load the same way
+        buffer = io.StringIO()
+        csv.writer(buffer).writerows(rows)
+        payload = io.BytesIO(buffer.getvalue().encode("utf-8"))
 
         job_config = bigquery.LoadJobConfig(
             schema=schema,
             source_format=bigquery.SourceFormat.CSV,
-            skip_leading_rows=1,
             allow_quoted_newlines=True,
             write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE,  # safe to re-run
         )
         table_id = f"{PROJECT}.{DATASET}.{table_name}"
-        with path.open("rb") as f:
-            client.load_table_from_file(f, table_id, job_config=job_config).result()
+        client.load_table_from_file(payload, table_id, job_config=job_config).result()
         table = client.get_table(table_id)
         print(f"{table_id}: {table.num_rows} rows, {len(table.schema)} columns")
 

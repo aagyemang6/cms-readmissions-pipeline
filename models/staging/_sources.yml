@@ -12,3 +12,11 @@ sources:
         description: One row per Medicare-registered hospital.
       - name: unplanned_hospital_visits
         description: One row per hospital per unplanned-visit measure.
+      - name: hrrp_payment_adjustments
+        description: >
+          FY 2026 IPPS final rule, HRRP supplemental data file. One row per hospital with its
+          payment adjustment factor, plus a trailing "End of worksheet" row from the source file.
+      - name: ipps_impact_file
+        description: FY 2026 IPPS final rule impact file. One row per IPPS hospital with cases, case mix and wage index.
+      - name: medicare_inpatient_by_provider
+        description: Medicare Inpatient Hospitals - by Provider, calendar year 2024. One row per hospital.
