@@ -4,7 +4,7 @@
 
 **Data:** CMS Hospital Readmissions Reduction Program, FY 2026 (discharges from July 2021 to June 2024). 3,055 hospitals, 6 conditions, 11,720 published excess readmission ratios. A ratio above 1.0 means more readmissions than CMS expected for that hospital's patients.
 
-**Method:** the SQL for every number below is in this folder (`a1` to `a6`). Hospital-level comparisons use one value per hospital, the average of its condition ratios, and include only the 2,392 hospitals measured on at least 3 conditions. Ranges are 95% confidence intervals for the group average.
+**Method:** the SQL for every number below is in this folder (`a1` to `a7`), plus `chance_baseline.py` for the chance test in section 4. Hospital-level comparisons use one value per hospital, the average of its condition ratios, and include only the 2,392 hospitals measured on at least 3 conditions. Ranges are 95% confidence intervals for the group average.
 
 ## Summary
 
@@ -13,7 +13,7 @@
 1. **Star rating is the strongest signal.** One-star hospitals average 4.8% more readmissions than expected; five-star hospitals 3.2% fewer. 32% of one-star hospitals are worse than expected on every condition they are measured on, against 2% of five-star hospitals.
 2. **For-profit hospitals are worse than expected more often, on every one of the six conditions.** Their average ratio is 1.016 (1.012 to 1.021), against 0.999 for non-profits (0.997 to 1.001). The ranges do not overlap, so this is unlikely to be chance, but the gap is small: about 1.7% more readmissions than expected.
 3. **Geography matters.** Massachusetts, New Jersey, Florida and Illinois have the highest averages; Utah, Oregon, Washington, Colorado and the Upper Midwest the lowest.
-4. **221 hospitals (9%) are worse than expected on every condition measured.** They average 2.35 stars, against 3.26 for the rest, and 25% of them are for-profit, against 17% of the rest.
+4. **221 hospitals (9%) are worse than expected on every condition measured, twice what chance would produce (about 111).** So the pattern is real, but about half the list could be luck. A stricter list of **58 hospitals, clearly worse (ratio above 1.03) on every condition,** is three times chance. They carry 9% of penalty dollars ($30 million, about $510,000 each) and average 2.1 stars. The for-profit link does not hold on the stricter list.
 
 ## 1. Star rating
 
@@ -58,6 +58,34 @@ State differences may reflect things the ratio does not adjust for, such as loca
 
 Of 2,392 hospitals measured on at least 3 conditions, **221 (9.2%) are worse than expected on every one.** Compared with the rest, they have lower star ratings (2.35 against 3.26) and are more often for-profit (25% against 17%). They are listed in the `agg_hospital_readmissions` table (`is_consistently_worse = true`) and on the dashboard.
 
+### How many of these would chance produce?
+
+About 48% of ratios are above 1.0, and a quarter are within 0.02 of it. So a hospital measured on 3 conditions has roughly a 1 in 9 chance of being "worse on every one" with no real problem at all. To measure this, `chance_baseline.py` runs a permutation test: within each condition, it shuffles the ratios randomly across hospitals 1,000 times. That keeps each condition's real spread but breaks any link between a hospital's conditions, then it counts the consistently worse hospitals each time.
+
+| Worse means ratio above | Hospitals found | Expected by chance (95% range) | Found / chance | Share not explained by chance | Share of penalty dollars |
+|---|---|---|---|---|---|
+| 1.00 | 221 | 111 (93 to 129) | 2.0x | 50% | 17.3% |
+| 1.01 | 149 | 66 (52 to 81) | 2.3x | 56% | 13.7% |
+| 1.02 | 95 | 37 (26 to 49) | 2.6x | 61% | 11.3% |
+| **1.03** | **58** | **20 (12 to 29)** | **2.9x** | **65%** | **8.8%** |
+| 1.05 | 19 | 5 (1 to 11) | 3.6x | 72% | 5.8% |
+
+No shuffle reached the real count at any threshold, so **hospitals really are consistently worse more often than chance allows.** But at 1.0, about half of the 221 could be there by luck. Raising the bar trades list size for confidence. **1.03 is used as the stricter flag** (`is_consistently_clearly_worse`, set by the `clearly_worse_ratio_threshold` var): two thirds of its 58 hospitals are more than chance, and the list is still large enough to compare groups. At 1.05 only 19 hospitals remain.
+
+The same holds in the other direction: 282 hospitals are better than expected on every condition, against about 148 by chance.
+
+### Do the patterns hold on the stricter list? (`a7`)
+
+| Group | Hospitals | Average stars | For-profit | Average ratio | Penalty | Average penalty |
+|---|---|---|---|---|---|---|
+| Clearly worse on every condition (above 1.03) | 58 | 2.10 | 20.7% | 1.099 | $29.6M | $510,000 |
+| Worse on every condition, not clearly | 163 | 2.44 | 26.5% | 1.055 | $28.6M | $178,000 |
+| All other hospitals | 2,171 | 3.26 | 17.1% | 0.996 | $275.0M | $129,000 |
+
+- **Star rating: yes, and more strongly.** The stricter the list, the lower the stars.
+- **Ownership: no.** The stricter list is 20.7% for-profit, close to the 17.1% baseline (12 hospitals, where about 10 would be expected). The extra for-profit hospitals were in the borderline group. The for-profit gap in section 2 is real but small, and it does not single out the worst hospitals.
+- **Geography: yes.** Florida and Massachusetts (8 each), New York (7), California (6) and New Jersey (5) account for 34 of the 58.
+
 ## 5. What the penalties cost
 
 **Data:** CMS's FY 2026 HRRP payment adjustment factor for each hospital (IPPS final rule supplemental file), and the FY 2026 IPPS impact file for each hospital's Medicare cases, case mix and wage index. SQL in `a6_penalty_sizing.sql`; model in `models/marts/fct_hrrp_penalties.sql`.
@@ -83,7 +111,7 @@ Of 2,392 hospitals measured on at least 3 conditions, **221 (9.2%) are worse tha
 | Consistently worse (from section 4) | 218 | $58.1M | 17.3% | $267,000 | 0.88% |
 | All other hospitals | 2,710 | $278.0M | 82.7% | $103,000 | 0.30% |
 
-All 218 consistently worse hospitals in the payment file are penalized. (3 of the 221 are not in the FY 2026 payment file.)
+All 218 consistently worse hospitals in the payment file are penalized. (3 of the 221 are not in the FY 2026 payment file.) The stricter list of 58 averages a 1.31% cut, about $510,000 each, and carries $29.6 million (8.8%) of the total.
 
 **Ownership:** for-profit hospitals take the largest cuts (0.44% on average, against 0.33% for non-profits), matching section 2. But non-profits pay most of the dollars, $243 million of $336 million, because they are more numerous and larger. A program aimed at the most dollars should not target for-profit hospitals alone.
 
@@ -105,6 +133,6 @@ All 218 consistently worse hospitals in the payment file are penalized. (3 of th
 
 For a hospital operations or quality team, three practical uses:
 
-1. **Prioritize** follow-up programs at hospitals worse than expected on every condition. They are 7% of hospitals but 17% of penalty dollars ($58 million a year), and each loses about $267,000 a year on average, which is a budget for the discharge planning and follow-up calls that reduce readmissions.
+1. **Start with the 58 hospitals clearly worse on every condition.** They are 2% of measured hospitals but 9% of penalty dollars ($30 million a year), each loses about $510,000 a year, and chance explains only about a third of the list. That is a budget for the discharge planning and follow-up calls that reduce readmissions. Extend to the full 221 next ($58 million, 17%), knowing that about half of those may simply have had an unlucky period.
 2. **Use star rating as an early-warning screen** when no readmission data is at hand, such as for a newly acquired hospital.
-3. **Investigate the for-profit gap and the Northeast cluster** with data this analysis lacks: discharge planning practices, follow-up appointment rates and patients' social risk.
+3. **Investigate the Northeast and Florida cluster** (and the small for-profit gap, which does not reach the worst hospitals) with data this analysis lacks: discharge planning practices, follow-up appointment rates and patients' social risk.

@@ -52,6 +52,8 @@ models:
         description: Predicted rate / expected rate. Above 1.0 is worse than expected. NULL when CMS did not publish it (fewer than 25 cases).
       - name: is_worse_than_expected
         description: True when the ratio is above 1.0. NULL when there is no ratio.
+      - name: is_clearly_worse
+        description: True when the ratio is above the clearly_worse_ratio_threshold var (1.03). NULL when there is no ratio.
       - name: pct_vs_expected
         description: How far the hospital is from expected, in percent. +8.0 means 8% more readmissions than expected.
 
@@ -70,7 +72,18 @@ models:
         data_tests:
           - not_null
       - name: is_consistently_worse
-        description: True when the hospital has ratios for at least 3 conditions and every one is above 1.0.
+        description: >
+          True when the hospital has ratios for at least 3 conditions and every one is above 1.0.
+          About half of these hospitals would be flagged by chance alone (see analyses/chance_baseline.py).
+        data_tests:
+          - not_null
+      - name: is_consistently_clearly_worse
+        description: >
+          True when the hospital has ratios for at least 3 conditions and every one is above the
+          clearly_worse_ratio_threshold var (1.03). A subset of is_consistently_worse, and about
+          three times what chance would produce.
+        data_tests:
+          - not_null
       - name: est_penalty_dollars
         description: Estimated FY 2026 HRRP penalty in dollars, from fct_hrrp_penalties. NULL for hospitals not in the FY 2026 payment file (Maryland, and hospitals since closed).
 

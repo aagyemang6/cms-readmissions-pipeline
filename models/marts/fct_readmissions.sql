@@ -36,6 +36,12 @@ final as (
             else excess_readmission_ratio > 1
         end as is_worse_than_expected,
 
+        -- a stricter version: far enough above 1.0 that chance is a less likely explanation
+        case
+            when excess_readmission_ratio is null then null
+            else excess_readmission_ratio > {{ var('clearly_worse_ratio_threshold') }}
+        end as is_clearly_worse,
+
         -- how far from expected, in percent: 1.08 becomes +8.0, 0.95 becomes -5.0
         round((excess_readmission_ratio - 1) * 100, 1) as pct_vs_expected,
 
