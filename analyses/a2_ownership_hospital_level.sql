@@ -5,8 +5,12 @@ select
     ownership_group,
     count(*) as hospitals,
     round(avg(avg_excess_readmission_ratio), 4) as mean_ratio,
-    round(avg(avg_excess_readmission_ratio) - 1.96 * stddev(avg_excess_readmission_ratio) / sqrt(count(*)), 4) as ci_low,
-    round(avg(avg_excess_readmission_ratio) + 1.96 * stddev(avg_excess_readmission_ratio) / sqrt(count(*)), 4) as ci_high,
+    round(
+        avg(avg_excess_readmission_ratio) - 1.96 * stddev(avg_excess_readmission_ratio) / sqrt(count(*)), 4
+    ) as ci_low,
+    round(
+        avg(avg_excess_readmission_ratio) + 1.96 * stddev(avg_excess_readmission_ratio) / sqrt(count(*)), 4
+    ) as ci_high,
     round(100 * avg(cast(is_consistently_worse as int64)), 1) as pct_consistently_worse
 from {{ ref('agg_hospital_readmissions') }}
 where conditions_measured >= 3 and ownership_group is not null

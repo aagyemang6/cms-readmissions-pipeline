@@ -27,28 +27,30 @@
 with stacked as (
 
     {% for year, table in years %}
-    {% for code, name in conditions if not (year == 2023 and code == 'pneumonia') %}
-    select
-        {{ year }} as fiscal_year,
-        hospital_ccn as facility_id,
-        '{{ name }}' as condition,
+        {% for code, name in conditions if not (year == 2023 and code == 'pneumonia') %}
+            select
+                {{ year }} as fiscal_year,
+                hospital_ccn as facility_id,
+                '{{ name }}' as condition,
 
-        -- the hospital's overall result for the year (repeated on each of its condition rows)
-        safe_cast(payment_adjustment_factor as float64) as payment_adjustment_factor,
-        safe_cast(peer_group_assignment as int64) as peer_group,
+                -- the hospital's overall result for the year (repeated on each of its condition rows)
+                safe_cast(payment_adjustment_factor as float64) as payment_adjustment_factor,
+                safe_cast(peer_group_assignment as int64) as peer_group,
 
-        -- counts above 999 are written with a thousands separator, such as '1,218'
-        safe_cast(replace(number_of_eligible_discharges_for_{{ code }}, ',', '') as int64) as eligible_discharges,
-        safe_cast(err_for_{{ code }} as float64) as excess_readmission_ratio,
-        safe_cast(peer_group_median_err_for_{{ code }} as float64) as peer_group_median_ratio,
-        penalty_indicator_for_{{ code }} = 'Y' as is_penalized_condition
+                -- counts above 999 are written with a thousands separator, such as '1,218'
+                safe_cast(
+                    replace(number_of_eligible_discharges_for_{{ code }}, ',', '') as int64
+                ) as eligible_discharges,
+                safe_cast(err_for_{{ code }} as float64) as excess_readmission_ratio,
+                safe_cast(peer_group_median_err_for_{{ code }} as float64) as peer_group_median_ratio,
+                penalty_indicator_for_{{ code }} = 'Y' as is_penalized_condition
 
-    from {{ source('cms_raw', table) }}
-    -- skip footer and blank lines: real rows have a 6-digit CCN
-    where regexp_contains(hospital_ccn, r'^\d{6}$')
-    {% if not loop.last %}union all{% endif %}
-    {% endfor %}
-    {% if not loop.last %}union all{% endif %}
+            from {{ source('cms_raw', table) }}
+            -- skip footer and blank lines: real rows have a 6-digit CCN
+            where regexp_contains(hospital_ccn, r'^\d{6}$')
+            {% if not loop.last %}union all{% endif %}
+        {% endfor %}
+        {% if not loop.last %}union all{% endif %}
     {% endfor %}
 
 )

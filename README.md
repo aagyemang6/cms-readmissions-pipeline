@@ -2,7 +2,7 @@
 
 **Live dashboard:** [U.S. Hospital Readmissions on Tableau Public](https://public.tableau.com/app/profile/anthony.agyemang/viz/us_hospital_readmissions/ReadmissionsDashboard)
 
-**Status:** complete. Pipeline, analysis and dashboard are done, with 57 data tests: 56 pass and 1 warns by design (see Data quality notes).
+**Status:** complete. Pipeline, analysis and dashboard are done, with 53 data tests: 52 pass and 1 warns by design (see Data quality notes). Every pull request is checked by CI (see Checks).
 
 ## Key findings
 
@@ -25,13 +25,12 @@ Medicare reduces payments to hospitals with excess readmissions by up to 3% unde
 
 ## Data
 
-Nine public CMS files. Three from the CMS Provider Data Catalog ([data.cms.gov/provider-data](https://data.cms.gov/provider-data)), five from IPPS final rules ([FY 2026 page](https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/fy-2026-ipps-final-rule-home-page); FY 2023 to FY 2025 on CMS's [archived supplemental files page](https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/archived-supplemental-data-files)), and one from [data.cms.gov](https://data.cms.gov/provider-summary-by-type-of-service/medicare-inpatient-hospitals/medicare-inpatient-hospitals-by-provider):
+Eight public CMS files. Two from the CMS Provider Data Catalog ([data.cms.gov/provider-data](https://data.cms.gov/provider-data)), five from IPPS final rules ([FY 2026 page](https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/fy-2026-ipps-final-rule-home-page); FY 2023 to FY 2025 on CMS's [archived supplemental files page](https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/archived-supplemental-data-files)), and one from [data.cms.gov](https://data.cms.gov/provider-summary-by-type-of-service/medicare-inpatient-hospitals/medicare-inpatient-hospitals-by-provider):
 
 | File | Rows | One row is |
 |---|---|---|
 | Hospital General Information | 5,435 | one hospital |
 | Hospital Readmissions Reduction Program (FY 2026) | 18,330 | one hospital for one condition |
-| Unplanned Hospital Visits - Hospital | 67,018 | one hospital for one measure |
 | HRRP Supplemental Data File (FY 2026 IPPS final rule) | 2,945 | one hospital, with its payment adjustment factor |
 | FY 2026 IPPS Final Rule Impact File | 3,103 | one hospital, with its Medicare cases, case mix and wage index |
 | Medicare Inpatient Hospitals - by Provider (2024) | 3,044 | one hospital, with its total Medicare inpatient payments |
@@ -85,6 +84,8 @@ analyses/                analysis queries, the chance test, the ownership regres
 tests/                   business-rule tests that span columns
 export_for_tableau.py    exports the dashboard tables to CSV (Tableau Public cannot read BigQuery)
 dashboard/               Tableau workbook, its data files and the design plan
+.github/workflows/ci.yml the checks that run on every pull request
+.sqlfluff                SQL style rules
 ```
 
 ## Run it yourself
@@ -94,11 +95,24 @@ You need Python 3.10 to 3.14, a Google Cloud project with BigQuery, and the Goog
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python load_cms.py cms_data        # after downloading the nine files into cms_data/ (paths in load_cms.py)
+export GCP_PROJECT=your-project-id             # defaults to cms-readmissions
+.venv/bin/python load_cms.py cms_data        # after downloading the eight files into cms_data/ (paths in load_cms.py)
 .venv/bin/dbt build --profiles-dir .
+.venv/bin/python export_for_tableau.py
 ```
 
-Change the project name in `load_cms.py`, `profiles.yml` and `models/staging/_sources.yml` to your own.
+`GCP_PROJECT` sets the Google Cloud project everywhere: the loader, dbt (`profiles.yml` and the sources) and the export.
+
+## Checks
+
+Every pull request and every push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml). None of it needs database access:
+
+- **SQL style:** SQLFluff lints every model, test and analysis (rules in `.sqlfluff`; three rules that conflict with the house style are turned off, with the reason written next to them).
+- **dbt structure:** `dbt parse` checks every `ref`, source, test and YAML file.
+- **Python:** every script must compile.
+- **Reproducibility:** `analyses/chance_baseline.py` is re-run on the committed dashboard data, and its headline numbers (221 found against 111 by chance; 58 against 20) must come out exactly the same.
+
+To run the same checks locally: `pip install -r requirements-dev.txt`, then `sqlfluff lint models tests analyses` and `dbt parse --profiles-dir .`.
 
 ## Tools
 

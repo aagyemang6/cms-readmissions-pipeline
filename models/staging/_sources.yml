@@ -3,15 +3,13 @@ version: 2
 sources:
   - name: cms_raw
     description: Raw CMS files loaded as-is by load_cms.py. Every column is text.
-    database: cms-readmissions
+    database: "{{ env_var('GCP_PROJECT', 'cms-readmissions') }}"
     schema: cms_raw
     tables:
       - name: hrrp_readmissions
         description: Hospital Readmissions Reduction Program, FY 2026. One row per hospital per condition.
       - name: hospital_general_information
         description: One row per Medicare-registered hospital.
-      - name: unplanned_hospital_visits
-        description: One row per hospital per unplanned-visit measure.
       - name: hrrp_payment_adjustments
         description: >
           FY 2026 IPPS final rule, HRRP supplemental data file. One row per hospital with its

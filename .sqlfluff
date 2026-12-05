@@ -1,0 +1,28 @@
+[sqlfluff]
+dialect = bigquery
+templater = jinja
+max_line_length = 120
+# Rules left out because they contradict a deliberate house style:
+#   ST07: the models join on shared keys with USING (facility_id), which is clearer than ON here
+#   AM05: plain JOIN means INNER JOIN; spelling it out adds nothing
+#   ST06: columns are grouped by meaning (keys, descriptions, measures), not by wildcard-first order
+exclude_rules = ST07, AM05, ST06
+
+[sqlfluff:templater:jinja]
+# defines ref(), source(), var() and env_var() so dbt models lint without a database connection
+apply_dbt_builtins = True
+
+[sqlfluff:templater:jinja:context]
+clearly_worse_ratio_threshold = 1.03
+ipps_fy2026_standardized_amount = 6752.61
+ipps_labor_share_high_wage = 0.66
+ipps_labor_share_low_wage = 0.62
+
+[sqlfluff:indentation]
+indented_using_on = False
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower

@@ -8,23 +8,25 @@ Run after `dbt build`, from the project folder:
 Uses the same Google sign-in as dbt (application default credentials).
 """
 import csv
+import os
 from pathlib import Path
 
 import google.auth
 from google.cloud import bigquery
 
-PROJECT = "cms-readmissions"
+# Google Cloud project: set GCP_PROJECT to use your own
+PROJECT = os.environ.get("GCP_PROJECT", "cms-readmissions")
 OUT_DIR = Path(__file__).parent / "dashboard" / "data"
 
 EXPORTS = {
     # one row per hospital in the program
-    "hospitals.csv": """
+    "hospitals.csv": f"""
         select *
-        from `cms-readmissions.analytics.agg_hospital_readmissions`
+        from `{PROJECT}.analytics.agg_hospital_readmissions`
         order by facility_id
     """,
     # one row per hospital per condition, with the hospital attributes attached
-    "readmissions_by_condition.csv": """
+    "readmissions_by_condition.csv": f"""
         select
             f.readmission_id,
             f.facility_id,
@@ -41,8 +43,8 @@ EXPORTS = {
             f.has_ratio,
             f.is_worse_than_expected,
             f.pct_vs_expected
-        from `cms-readmissions.analytics.fct_readmissions` f
-        join `cms-readmissions.analytics.dim_hospitals` d using (facility_id)
+        from `{PROJECT}.analytics.fct_readmissions` f
+        join `{PROJECT}.analytics.dim_hospitals` d using (facility_id)
         order by f.facility_id, f.condition
     """,
 }

@@ -1,0 +1,46 @@
+name: CI
+
+# Checks that need no database: SQL style, dbt project structure, and the Python scripts.
+# The pipeline itself (load, dbt build, exports) runs locally against BigQuery.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Lint SQL (SQLFluff)
+        run: sqlfluff lint models tests analyses
+
+      - name: Parse dbt project (checks refs, sources, tests and YAML; no database needed)
+        run: dbt parse --profiles-dir .
+
+      - name: Compile Python scripts
+        run: python -m py_compile load_cms.py export_for_tableau.py analyses/*.py
+
+      - name: Re-run the chance baseline on the committed dashboard data
+        # fixed seed, so the published numbers must come out exactly the same
+        run: |
+          python analyses/chance_baseline.py | tee chance.txt
+          grep -F "| 1.00 | 221 | 111 (93 to 129) |" chance.txt
+          grep -F "| 1.03 | 58 | 20 (12 to 29) |" chance.txt

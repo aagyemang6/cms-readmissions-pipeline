@@ -1,4 +1,5 @@
--- Staging model: one row per hospital in Medicare Inpatient Hospitals - by Provider, 2024 (same grain as the raw table).
+-- Staging model: one row per hospital in Medicare Inpatient Hospitals - by Provider, 2024
+-- (same grain as the raw table).
 -- Job: keep total Medicare inpatient payments and discharges, renamed and typed.
 -- Used only as a cross-check on the base payment estimate in fct_hrrp_penalties.
 
