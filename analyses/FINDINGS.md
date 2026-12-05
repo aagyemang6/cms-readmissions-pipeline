@@ -4,14 +4,14 @@
 
 **Data:** CMS Hospital Readmissions Reduction Program, FY 2026 (discharges from July 2021 to June 2024). 3,055 hospitals, 6 conditions, 11,720 published excess readmission ratios. A ratio above 1.0 means more readmissions than CMS expected for that hospital's patients.
 
-**Method:** the SQL for every number below is in this folder (`a1` to `a7`), plus `chance_baseline.py` for the chance test in section 4. Hospital-level comparisons use one value per hospital, the average of its condition ratios, and include only the 2,392 hospitals measured on at least 3 conditions. Ranges are 95% confidence intervals for the group average.
+**Method:** the SQL for every number below is in this folder (`a1` to `a7`), plus `chance_baseline.py` for the chance test in section 4 and `ownership_regression.py` for the regression in section 2. Hospital-level comparisons use one value per hospital, the average of its condition ratios, and include only the 2,392 hospitals measured on at least 3 conditions. Ranges are 95% confidence intervals for the group average.
 
 ## Summary
 
 **Readmission penalties cost hospitals an estimated $336 million in FY 2026.** 2,304 of 2,945 hospitals (78%) are penalized. The 221 consistently worse hospitals (below) are 7% of hospitals but carry 17% of the dollars, $58 million, averaging $267,000 each against $103,000 for the rest. Half of all penalty dollars fall on the top 10% of penalized hospitals. Details in section 5.
 
 1. **Star rating is the strongest signal.** One-star hospitals average 4.8% more readmissions than expected; five-star hospitals 3.2% fewer. 32% of one-star hospitals are worse than expected on every condition they are measured on, against 2% of five-star hospitals.
-2. **For-profit hospitals are worse than expected more often, on every one of the six conditions.** Their average ratio is 1.016 (1.012 to 1.021), against 0.999 for non-profits (0.997 to 1.001). The ranges do not overlap, so this is unlikely to be chance, but the gap is small: about 1.7% more readmissions than expected.
+2. **For-profit hospitals are worse than expected more often, on every one of the six conditions.** Their average ratio is 1.016 (1.012 to 1.021), against 0.999 for non-profits (0.997 to 1.001). The ranges do not overlap, so this is unlikely to be chance, but the gap is small: about 1.7% more readmissions than expected. **It survives controls for state, hospital size and the share of low-income patients** (about 2 points, weighted by volume), so it is not explained by where for-profit hospitals are or whom they serve. See the regression in section 2.
 3. **Geography matters.** Massachusetts, New Jersey, Florida and Illinois have the highest averages; Utah, Oregon, Washington, Colorado and the Upper Midwest the lowest.
 4. **221 hospitals (9%) are worse than expected on every condition measured, twice what chance would produce (about 111).** So the pattern is real, but about half the list could be luck. A stricter list of **58 hospitals, clearly worse (ratio above 1.03) on every condition,** is three times chance. They carry 9% of penalty dollars ($30 million, about $510,000 each) and average 2.1 stars. The for-profit link does not hold on the stricter list.
 
@@ -43,6 +43,27 @@ Each step up in stars lowers the average ratio, with no overlap between neighbou
 | Non-profit | 1,646 | 0.999 | 0.997 to 1.001 | 8.3% |
 
 **Physician-owned hospitals** look best in the raw numbers, driven by hip and knee replacement (average 0.911 across 47 hospitals). Most are small surgical hospitals, so only 11 have enough conditions for the hospital-level view, and their range is too wide to rank them.
+
+### Does the for-profit gap survive other explanations? (`ownership_regression.py`)
+
+For-profit hospitals are more common in some states, differ in size, and serve different patients, and any of these could produce the gap. A regression holds them fixed. Each row is one hospital's ratio for one condition (11,447 rows, 2,762 hospitals in the FY 2026 program), weighted by that condition's eligible discharges, with standard errors clustered by hospital. The outcome is readmissions vs expected in percentage points, so +2.0 means 2 points more than a comparable non-profit.
+
+| Model | For-profit vs non-profit (95% CI) |
+|---|---|
+| 1. Within condition | +2.44 (+1.57 to +3.31) |
+| 2. + state | +2.30 (+1.45 to +3.15) |
+| 3. + hospital size + peer group (share of low-income patients) | **+1.98 (+1.16 to +2.80)** |
+| 4. + star rating | +0.80 (+0.05 to +1.54) |
+| Model 3 without weights | +1.46 (+0.96 to +1.96) |
+
+- **The gap is not explained by state, size or patient mix.** Those controls remove about a fifth of it, and it stays clearly above zero, weighted or not. (The weighted gap is larger than the unweighted one, so the gap is wider where volumes are high.)
+- **Star rating absorbs most of what is left.** But readmissions are one of the inputs to the star rating, so model 4 partly controls for the outcome itself. Read +0.8 as a floor, not the true gap: for-profit hospitals have lower star ratings partly *because* of their readmissions.
+- **Government hospitals are no different from non-profits** in any model. **Physician-owned hospitals do better** (about 7 points in model 3), but there are few of them and their range is wide.
+- **Low-income patients matter even within the risk-adjusted ratio.** Hospitals in the peer group with the most dual-eligible patients run 2.3 points worse than the middle group (+0.65 to +3.96), and those with the fewest run 2.2 points better. The ratio adjusts for patients' health, not their income; CMS's peer groups correct for this in the penalty, but not in the ratio itself.
+- **Hospital size has no clear effect** once the rest is held fixed.
+- **State still matters:** with everything else fixed, state effects range from 8 points better than California (Idaho) to 4 points worse (Florida).
+
+The regression explains 14% of the variation in model 3 (21% with star rating), so most of what makes one hospital's readmissions worse than another's is not in this data.
 
 ## 3. States
 
@@ -127,7 +148,7 @@ All 218 consistently worse hospitals in the payment file are penalized. (3 of th
 - **Small hospitals are excluded.** CMS does not publish ratios below 25 cases, so results describe hospitals with enough volume to measure.
 - **One period.** July 2021 to June 2024, which includes part of the COVID-19 pandemic.
 - **The hospital-level average treats each condition equally,** whatever its volume.
-- **Confidence intervals use a normal approximation** and treat hospitals as independent.
+- **Confidence intervals use a normal approximation** and treat hospitals as independent. The regression clusters by hospital, so a hospital's conditions are not treated as independent of each other.
 
 ## What I would recommend
 
@@ -135,4 +156,4 @@ For a hospital operations or quality team, three practical uses:
 
 1. **Start with the 58 hospitals clearly worse on every condition.** They are 2% of measured hospitals but 9% of penalty dollars ($30 million a year), each loses about $510,000 a year, and chance explains only about a third of the list. That is a budget for the discharge planning and follow-up calls that reduce readmissions. Extend to the full 221 next ($58 million, 17%), knowing that about half of those may simply have had an unlucky period.
 2. **Use star rating as an early-warning screen** when no readmission data is at hand, such as for a newly acquired hospital.
-3. **Investigate the Northeast and Florida cluster** (and the small for-profit gap, which does not reach the worst hospitals) with data this analysis lacks: discharge planning practices, follow-up appointment rates and patients' social risk.
+3. **Investigate the Northeast and Florida cluster, and the for-profit gap.** The gap is about 2 points, holds after controlling for state, size and patient income, and does not single out the worst hospitals: it is a broad, modest difference. Look into these with data this analysis lacks: discharge planning practices, follow-up appointment rates and patients' social risk.
