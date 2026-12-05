@@ -6,6 +6,13 @@ model-paths: ["models"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages"]
 
+vars:
+  # FY 2026 IPPS final rule, Table 1A/1B: operating standardized amount for hospitals that
+  # submit quality data and are meaningful EHR users, and the labor-related share
+  ipps_fy2026_standardized_amount: 6752.61
+  ipps_labor_share_high_wage: 0.66   # wage index above 1.0
+  ipps_labor_share_low_wage: 0.62    # wage index 1.0 or below
+
 models:
   cms_readmissions:
     staging:

@@ -14,6 +14,12 @@ hospitals as (
 
 ),
 
+penalties as (
+
+    select * from {{ ref('fct_hrrp_penalties') }}
+
+),
+
 per_hospital as (
 
     select
@@ -59,10 +65,17 @@ final as (
         -- a hospital with ratios for at least 3 conditions, all worse than expected
         per_hospital.conditions_measured >= 3
             and per_hospital.conditions_worse_than_expected = per_hospital.conditions_measured
-            as is_consistently_worse
+            as is_consistently_worse,
+
+        -- FY 2026 penalty (NULL for hospitals not in the payment file, such as Maryland's)
+        penalties.payment_adjustment_factor,
+        penalties.penalty_pct,
+        penalties.peer_group,
+        penalties.est_penalty_dollars
 
     from per_hospital
     inner join hospitals using (facility_id)  -- safe: the relationships test guarantees a match
+    left join penalties using (facility_id)
 
 )
 

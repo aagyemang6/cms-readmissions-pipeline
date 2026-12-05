@@ -71,3 +71,40 @@ models:
           - not_null
       - name: is_consistently_worse
         description: True when the hospital has ratios for at least 3 conditions and every one is above 1.0.
+      - name: est_penalty_dollars
+        description: Estimated FY 2026 HRRP penalty in dollars, from fct_hrrp_penalties. NULL for hospitals not in the FY 2026 payment file (Maryland, and hospitals since closed).
+
+  - name: fct_hrrp_penalties
+    description: >
+      One row per hospital in the FY 2026 HRRP payment file, with its payment adjustment factor and
+      an estimate of the dollars it loses. Dollars are estimated from FY 2024 Medicare cases and
+      FY 2026 IPPS rates; see the model's header comment for the method and its limits.
+    columns:
+      - name: facility_id
+        description: >
+          CMS facility ID (CCN). Primary key. 8 hospitals in the payment file appear in neither public
+          hospital file (6 are also missing from the impact file, so most likely closed). None has an
+          estimated dollar figure, so the relationships test warns instead of failing.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_hospitals')
+                field: facility_id
+              config:
+                severity: warn
+      - name: payment_adjustment_factor
+        description: Multiplier CMS applies to the hospital's base operating DRG payments in FY 2026. 0.97 to 1.0.
+        data_tests:
+          - not_null
+      - name: is_penalized
+        description: True when the payment adjustment factor is below 1.0.
+        data_tests:
+          - not_null
+      - name: est_base_drg_payments
+        description: Estimated FY 2026 base operating DRG payments. NULL when the hospital is missing from the impact file.
+      - name: est_penalty_dollars
+        description: (1 - payment adjustment factor) x estimated base operating DRG payments.
+      - name: penalty_dollars_upper_bound
+        description: The same cut applied to total 2024 Medicare inpatient payments. A cross-check, and an overstatement.
