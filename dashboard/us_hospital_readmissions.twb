@@ -37,11 +37,19 @@
             <column datatype='boolean' name='is_in_hospital_directory' ordinal='7' />
             <column datatype='integer' name='conditions_measured' ordinal='8' />
             <column datatype='integer' name='conditions_worse_than_expected' ordinal='9' />
-            <column datatype='real' name='avg_excess_readmission_ratio' ordinal='10' />
-            <column datatype='real' name='max_excess_readmission_ratio' ordinal='11' />
-            <column datatype='string' name='worst_condition' ordinal='12' />
-            <column datatype='integer' name='total_discharges' ordinal='13' />
-            <column datatype='boolean' name='is_consistently_worse' ordinal='14' />
+            <column datatype='integer' name='conditions_clearly_worse' ordinal='10' />
+            <column datatype='real' name='avg_excess_readmission_ratio' ordinal='11' />
+            <column datatype='real' name='max_excess_readmission_ratio' ordinal='12' />
+            <column datatype='string' name='worst_condition' ordinal='13' />
+            <column datatype='integer' name='total_discharges' ordinal='14' />
+            <column datatype='boolean' name='is_consistently_worse' ordinal='15' />
+            <column datatype='boolean' name='is_consistently_clearly_worse' ordinal='16' />
+            <column datatype='real' name='payment_adjustment_factor' ordinal='17' />
+            <column datatype='real' name='penalty_pct' ordinal='18' />
+            <column datatype='integer' name='peer_group' ordinal='19' />
+            <column datatype='real' name='est_penalty_dollars' ordinal='20' />
+            <column datatype='boolean' name='is_consistently_worse_fy2023' ordinal='21' />
+            <column datatype='boolean' name='is_consistently_worse_both_periods' ordinal='22' />
           </columns>
         </relation>
         <metadata-records>
@@ -187,12 +195,23 @@
             <contains-null>true</contains-null>
           </metadata-record>
           <metadata-record class='column'>
+            <remote-name>conditions_clearly_worse</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[conditions_clearly_worse]</local-name>
+            <parent-name>[hospitals.csv]</parent-name>
+            <remote-alias>conditions_clearly_worse</remote-alias>
+            <ordinal>10</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class='column'>
             <remote-name>avg_excess_readmission_ratio</remote-name>
             <remote-type>5</remote-type>
             <local-name>[avg_excess_readmission_ratio]</local-name>
             <parent-name>[hospitals.csv]</parent-name>
             <remote-alias>avg_excess_readmission_ratio</remote-alias>
-            <ordinal>10</ordinal>
+            <ordinal>11</ordinal>
             <local-type>real</local-type>
             <aggregation>Sum</aggregation>
             <contains-null>true</contains-null>
@@ -203,7 +222,7 @@
             <local-name>[max_excess_readmission_ratio]</local-name>
             <parent-name>[hospitals.csv]</parent-name>
             <remote-alias>max_excess_readmission_ratio</remote-alias>
-            <ordinal>11</ordinal>
+            <ordinal>12</ordinal>
             <local-type>real</local-type>
             <aggregation>Sum</aggregation>
             <contains-null>true</contains-null>
@@ -214,7 +233,7 @@
             <local-name>[worst_condition]</local-name>
             <parent-name>[hospitals.csv]</parent-name>
             <remote-alias>worst_condition</remote-alias>
-            <ordinal>12</ordinal>
+            <ordinal>13</ordinal>
             <local-type>string</local-type>
             <aggregation>Count</aggregation>
             <scale>1</scale>
@@ -228,7 +247,7 @@
             <local-name>[total_discharges]</local-name>
             <parent-name>[hospitals.csv]</parent-name>
             <remote-alias>total_discharges</remote-alias>
-            <ordinal>13</ordinal>
+            <ordinal>14</ordinal>
             <local-type>integer</local-type>
             <aggregation>Sum</aggregation>
             <contains-null>true</contains-null>
@@ -239,7 +258,84 @@
             <local-name>[is_consistently_worse]</local-name>
             <parent-name>[hospitals.csv]</parent-name>
             <remote-alias>is_consistently_worse</remote-alias>
-            <ordinal>14</ordinal>
+            <ordinal>15</ordinal>
+            <local-type>boolean</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>is_consistently_clearly_worse</remote-name>
+            <remote-type>11</remote-type>
+            <local-name>[is_consistently_clearly_worse]</local-name>
+            <parent-name>[hospitals.csv]</parent-name>
+            <remote-alias>is_consistently_clearly_worse</remote-alias>
+            <ordinal>16</ordinal>
+            <local-type>boolean</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>payment_adjustment_factor</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[payment_adjustment_factor]</local-name>
+            <parent-name>[hospitals.csv]</parent-name>
+            <remote-alias>payment_adjustment_factor</remote-alias>
+            <ordinal>17</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>penalty_pct</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[penalty_pct]</local-name>
+            <parent-name>[hospitals.csv]</parent-name>
+            <remote-alias>penalty_pct</remote-alias>
+            <ordinal>18</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>peer_group</remote-name>
+            <remote-type>20</remote-type>
+            <local-name>[peer_group]</local-name>
+            <parent-name>[hospitals.csv]</parent-name>
+            <remote-alias>peer_group</remote-alias>
+            <ordinal>19</ordinal>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>est_penalty_dollars</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[est_penalty_dollars]</local-name>
+            <parent-name>[hospitals.csv]</parent-name>
+            <remote-alias>est_penalty_dollars</remote-alias>
+            <ordinal>20</ordinal>
+            <local-type>real</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>is_consistently_worse_fy2023</remote-name>
+            <remote-type>11</remote-type>
+            <local-name>[is_consistently_worse_fy2023]</local-name>
+            <parent-name>[hospitals.csv]</parent-name>
+            <remote-alias>is_consistently_worse_fy2023</remote-alias>
+            <ordinal>21</ordinal>
+            <local-type>boolean</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>is_consistently_worse_both_periods</remote-name>
+            <remote-type>11</remote-type>
+            <local-name>[is_consistently_worse_both_periods]</local-name>
+            <parent-name>[hospitals.csv]</parent-name>
+            <remote-alias>is_consistently_worse_both_periods</remote-alias>
+            <ordinal>22</ordinal>
             <local-type>boolean</local-type>
             <aggregation>Count</aggregation>
             <contains-null>true</contains-null>
@@ -263,7 +359,15 @@
       <column caption='State' datatype='string' name='[state]' role='dimension' semantic-role='[State].[Name]' type='nominal' />
       <column caption='Total Discharges' datatype='integer' name='[total_discharges]' role='measure' type='quantitative' />
       <column caption='Worst Condition' datatype='string' name='[worst_condition]' role='dimension' type='nominal' />
-      <column caption='Hospitals' datatype='integer' default-format='n#,##0;-#,##0' name='[Calculation_1001]' role='measure' type='quantitative'><calculation class='tableau' formula='COUNTD([facility_id])' /></column><column caption='Consistently worse hospitals' datatype='integer' default-format='n#,##0;-#,##0' name='[Calculation_1002]' role='measure' type='quantitative'><calculation class='tableau' formula='SUM(IF [is_consistently_worse] THEN 1 ELSE 0 END)' /></column><column caption='Readmissions vs expected' datatype='real' default-format='p0.0%' name='[Calculation_1003]' role='measure' type='quantitative'><calculation class='tableau' formula='AVG([avg_excess_readmission_ratio]) - 1' /></column><column caption='Average ratio' datatype='real' default-format='n#,##0.000;-#,##0.000' name='[Calculation_1004]' role='measure' type='quantitative'><calculation class='tableau' formula='AVG([avg_excess_readmission_ratio])' /></column><column caption='Star rating' datatype='string' name='[Calculation_1005]' role='dimension' type='nominal'><calculation class='tableau' formula='IF ISNULL([hospital_overall_rating]) THEN &apos;No rating&apos; ELSEIF [hospital_overall_rating] = 1 THEN &apos;1 star&apos; ELSE STR([hospital_overall_rating]) + &apos; stars&apos; END' /></column>
+      <column caption='Conditions Clearly Worse' datatype='integer' name='[conditions_clearly_worse]' role='measure' type='quantitative' />
+      <column caption='Is Consistently Clearly Worse' datatype='boolean' name='[is_consistently_clearly_worse]' role='dimension' type='nominal' />
+      <column caption='Payment Adjustment Factor' datatype='real' name='[payment_adjustment_factor]' role='measure' type='quantitative' />
+      <column caption='Penalty Pct' datatype='real' name='[penalty_pct]' role='measure' type='quantitative' />
+      <column caption='Peer Group' datatype='integer' name='[peer_group]' role='dimension' type='ordinal' />
+      <column caption='Est Penalty Dollars' datatype='real' name='[est_penalty_dollars]' role='measure' type='quantitative' />
+      <column caption='Is Consistently Worse FY2023' datatype='boolean' name='[is_consistently_worse_fy2023]' role='dimension' type='nominal' />
+      <column caption='Is Consistently Worse Both Periods' datatype='boolean' name='[is_consistently_worse_both_periods]' role='dimension' type='nominal' />
+      <column caption='Hospitals' datatype='integer' default-format='n#,##0;-#,##0' name='[Calculation_1001]' role='measure' type='quantitative'><calculation class='tableau' formula='COUNTD([facility_id])' /></column><column caption='Consistently worse hospitals' datatype='integer' default-format='n#,##0;-#,##0' name='[Calculation_1002]' role='measure' type='quantitative'><calculation class='tableau' formula='SUM(IF [is_consistently_worse] THEN 1 ELSE 0 END)' /></column><column caption='Readmissions vs expected' datatype='real' default-format='p0.0%' name='[Calculation_1003]' role='measure' type='quantitative'><calculation class='tableau' formula='AVG([avg_excess_readmission_ratio]) - 1' /></column><column caption='Average ratio' datatype='real' default-format='n#,##0.000;-#,##0.000' name='[Calculation_1004]' role='measure' type='quantitative'><calculation class='tableau' formula='AVG([avg_excess_readmission_ratio])' /></column><column caption='Star rating' datatype='string' name='[Calculation_1005]' role='dimension' type='nominal'><calculation class='tableau' formula='IF ISNULL([hospital_overall_rating]) THEN &apos;No rating&apos; ELSEIF [hospital_overall_rating] = 1 THEN &apos;1 star&apos; ELSE STR([hospital_overall_rating]) + &apos; stars&apos; END' /></column><column caption='Est. penalties' datatype='string' name='[Calculation_1006]' role='measure' type='nominal'><calculation class='tableau' formula='&quot;$&quot; + STR(ROUND(SUM([est_penalty_dollars]) / 1000000)) + &quot;M&quot;' /></column><column caption='Clearly worse hospitals' datatype='integer' default-format='n#,##0;-#,##0' name='[Calculation_1007]' role='measure' type='quantitative'><calculation class='tableau' formula='SUM(IF [is_consistently_clearly_worse] THEN 1 ELSE 0 END)' /></column><column caption='Worse in both periods' datatype='integer' default-format='n#,##0;-#,##0' name='[Calculation_1008]' role='measure' type='quantitative'><calculation class='tableau' formula='SUM(IF [is_consistently_worse_both_periods] THEN 1 ELSE 0 END)' /></column><column caption='Est. penalty' datatype='string' name='[Calculation_1009]' role='dimension' type='nominal'><calculation class='tableau' formula='IF ISNULL([est_penalty_dollars]) THEN &apos;n/a&apos; ELSEIF [est_penalty_dollars] &gt;= 1000000 THEN &apos;$&apos; + STR(INT(INT(ROUND([est_penalty_dollars] / 10000)) / 100)) + &apos;.&apos; + RIGHT(&apos;0&apos; + STR(INT(ROUND([est_penalty_dollars] / 10000)) % 100), 2) + &apos;M&apos; ELSE &apos;$&apos; + STR(ROUND([est_penalty_dollars] / 1000)) + &apos;K&apos; END' /></column><column caption='Also worse in FY 2023' datatype='string' name='[Calculation_1010]' role='dimension' type='nominal'><calculation class='tableau' formula='IF [is_consistently_worse_both_periods] THEN &apos;Yes&apos; ELSE &apos;No&apos; END' /></column>
       <drill-paths>
         <drill-path name='state, city'>
           <field>[state]</field>
@@ -284,7 +388,6 @@
               <family>hospitals.csv</family>
               <local-type>string</local-type>
               <aggregation>Count</aggregation>
-              <approx-count>3055</approx-count>
               <contains-null>true</contains-null>
               <collation flag='0' name='binary' />
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
@@ -299,9 +402,8 @@
               <family>hospitals.csv</family>
               <local-type>string</local-type>
               <aggregation>Count</aggregation>
-              <approx-count>2241</approx-count>
               <contains-null>true</contains-null>
-              <collation flag='0' name='LEN_RUS' />
+              <collation flag='0' name='binary' />
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
             </metadata-record>
             <metadata-record class='column'>
@@ -314,9 +416,8 @@
               <family>hospitals.csv</family>
               <local-type>string</local-type>
               <aggregation>Count</aggregation>
-              <approx-count>1292</approx-count>
               <contains-null>true</contains-null>
-              <collation flag='0' name='LEN_RUS' />
+              <collation flag='0' name='binary' />
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
             </metadata-record>
             <metadata-record class='column'>
@@ -329,9 +430,8 @@
               <family>hospitals.csv</family>
               <local-type>string</local-type>
               <aggregation>Count</aggregation>
-              <approx-count>51</approx-count>
               <contains-null>true</contains-null>
-              <collation flag='0' name='LEN_RUS' />
+              <collation flag='0' name='binary' />
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
             </metadata-record>
             <metadata-record class='column'>
@@ -344,9 +444,8 @@
               <family>hospitals.csv</family>
               <local-type>string</local-type>
               <aggregation>Count</aggregation>
-              <approx-count>5</approx-count>
               <contains-null>true</contains-null>
-              <collation flag='0' name='LEN_RUS' />
+              <collation flag='0' name='binary' />
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
             </metadata-record>
             <metadata-record class='column'>
@@ -359,7 +458,6 @@
               <family>hospitals.csv</family>
               <local-type>integer</local-type>
               <aggregation>Sum</aggregation>
-              <approx-count>6</approx-count>
               <contains-null>true</contains-null>
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
             </metadata-record>
@@ -373,7 +471,6 @@
               <family>hospitals.csv</family>
               <local-type>boolean</local-type>
               <aggregation>Count</aggregation>
-              <approx-count>3</approx-count>
               <contains-null>true</contains-null>
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
             </metadata-record>
@@ -387,7 +484,6 @@
               <family>hospitals.csv</family>
               <local-type>boolean</local-type>
               <aggregation>Count</aggregation>
-              <approx-count>2</approx-count>
               <contains-null>true</contains-null>
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
             </metadata-record>
@@ -401,7 +497,6 @@
               <family>hospitals.csv</family>
               <local-type>integer</local-type>
               <aggregation>Sum</aggregation>
-              <approx-count>7</approx-count>
               <contains-null>true</contains-null>
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
             </metadata-record>
@@ -415,7 +510,19 @@
               <family>hospitals.csv</family>
               <local-type>integer</local-type>
               <aggregation>Sum</aggregation>
-              <approx-count>7</approx-count>
+              <contains-null>true</contains-null>
+              <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
+            </metadata-record>
+            <metadata-record class='column'>
+              <remote-name>conditions_clearly_worse</remote-name>
+              <remote-type>20</remote-type>
+              <local-name>[conditions_clearly_worse]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>conditions_clearly_worse</remote-alias>
+              <ordinal>10</ordinal>
+              <family>hospitals.csv</family>
+              <local-type>integer</local-type>
+              <aggregation>Sum</aggregation>
               <contains-null>true</contains-null>
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
             </metadata-record>
@@ -425,11 +532,10 @@
               <local-name>[avg_excess_readmission_ratio]</local-name>
               <parent-name>[Extract]</parent-name>
               <remote-alias>avg_excess_readmission_ratio</remote-alias>
-              <ordinal>10</ordinal>
+              <ordinal>11</ordinal>
               <family>hospitals.csv</family>
               <local-type>real</local-type>
               <aggregation>Sum</aggregation>
-              <approx-count>1178</approx-count>
               <contains-null>true</contains-null>
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
             </metadata-record>
@@ -439,11 +545,10 @@
               <local-name>[max_excess_readmission_ratio]</local-name>
               <parent-name>[Extract]</parent-name>
               <remote-alias>max_excess_readmission_ratio</remote-alias>
-              <ordinal>11</ordinal>
+              <ordinal>12</ordinal>
               <family>hospitals.csv</family>
               <local-type>real</local-type>
               <aggregation>Sum</aggregation>
-              <approx-count>1353</approx-count>
               <contains-null>true</contains-null>
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
             </metadata-record>
@@ -453,13 +558,12 @@
               <local-name>[worst_condition]</local-name>
               <parent-name>[Extract]</parent-name>
               <remote-alias>worst_condition</remote-alias>
-              <ordinal>12</ordinal>
+              <ordinal>13</ordinal>
               <family>hospitals.csv</family>
               <local-type>string</local-type>
               <aggregation>Count</aggregation>
-              <approx-count>7</approx-count>
               <contains-null>true</contains-null>
-              <collation flag='0' name='LEN_RUS' />
+              <collation flag='0' name='binary' />
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
             </metadata-record>
             <metadata-record class='column'>
@@ -468,11 +572,10 @@
               <local-name>[total_discharges]</local-name>
               <parent-name>[Extract]</parent-name>
               <remote-alias>total_discharges</remote-alias>
-              <ordinal>13</ordinal>
+              <ordinal>14</ordinal>
               <family>hospitals.csv</family>
               <local-type>integer</local-type>
               <aggregation>Sum</aggregation>
-              <approx-count>1121</approx-count>
               <contains-null>true</contains-null>
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
             </metadata-record>
@@ -482,11 +585,101 @@
               <local-name>[is_consistently_worse]</local-name>
               <parent-name>[Extract]</parent-name>
               <remote-alias>is_consistently_worse</remote-alias>
-              <ordinal>14</ordinal>
+              <ordinal>15</ordinal>
               <family>hospitals.csv</family>
               <local-type>boolean</local-type>
               <aggregation>Count</aggregation>
-              <approx-count>2</approx-count>
+              <contains-null>true</contains-null>
+              <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
+            </metadata-record>
+            <metadata-record class='column'>
+              <remote-name>is_consistently_clearly_worse</remote-name>
+              <remote-type>11</remote-type>
+              <local-name>[is_consistently_clearly_worse]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>is_consistently_clearly_worse</remote-alias>
+              <ordinal>16</ordinal>
+              <family>hospitals.csv</family>
+              <local-type>boolean</local-type>
+              <aggregation>Count</aggregation>
+              <contains-null>true</contains-null>
+              <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
+            </metadata-record>
+            <metadata-record class='column'>
+              <remote-name>payment_adjustment_factor</remote-name>
+              <remote-type>5</remote-type>
+              <local-name>[payment_adjustment_factor]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>payment_adjustment_factor</remote-alias>
+              <ordinal>17</ordinal>
+              <family>hospitals.csv</family>
+              <local-type>real</local-type>
+              <aggregation>Sum</aggregation>
+              <contains-null>true</contains-null>
+              <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
+            </metadata-record>
+            <metadata-record class='column'>
+              <remote-name>penalty_pct</remote-name>
+              <remote-type>5</remote-type>
+              <local-name>[penalty_pct]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>penalty_pct</remote-alias>
+              <ordinal>18</ordinal>
+              <family>hospitals.csv</family>
+              <local-type>real</local-type>
+              <aggregation>Sum</aggregation>
+              <contains-null>true</contains-null>
+              <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
+            </metadata-record>
+            <metadata-record class='column'>
+              <remote-name>peer_group</remote-name>
+              <remote-type>20</remote-type>
+              <local-name>[peer_group]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>peer_group</remote-alias>
+              <ordinal>19</ordinal>
+              <family>hospitals.csv</family>
+              <local-type>integer</local-type>
+              <aggregation>Sum</aggregation>
+              <contains-null>true</contains-null>
+              <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
+            </metadata-record>
+            <metadata-record class='column'>
+              <remote-name>est_penalty_dollars</remote-name>
+              <remote-type>5</remote-type>
+              <local-name>[est_penalty_dollars]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>est_penalty_dollars</remote-alias>
+              <ordinal>20</ordinal>
+              <family>hospitals.csv</family>
+              <local-type>real</local-type>
+              <aggregation>Sum</aggregation>
+              <contains-null>true</contains-null>
+              <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
+            </metadata-record>
+            <metadata-record class='column'>
+              <remote-name>is_consistently_worse_fy2023</remote-name>
+              <remote-type>11</remote-type>
+              <local-name>[is_consistently_worse_fy2023]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>is_consistently_worse_fy2023</remote-alias>
+              <ordinal>21</ordinal>
+              <family>hospitals.csv</family>
+              <local-type>boolean</local-type>
+              <aggregation>Count</aggregation>
+              <contains-null>true</contains-null>
+              <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
+            </metadata-record>
+            <metadata-record class='column'>
+              <remote-name>is_consistently_worse_both_periods</remote-name>
+              <remote-type>11</remote-type>
+              <local-name>[is_consistently_worse_both_periods]</local-name>
+              <parent-name>[Extract]</parent-name>
+              <remote-alias>is_consistently_worse_both_periods</remote-alias>
+              <ordinal>22</ordinal>
+              <family>hospitals.csv</family>
+              <local-type>boolean</local-type>
+              <aggregation>Count</aggregation>
               <contains-null>true</contains-null>
               <object-id>[hospitals.csv_2F31ABE951F2426588D9B0FECD174D75]</object-id>
             </metadata-record>
@@ -513,11 +706,19 @@
                   <column datatype='boolean' name='is_in_hospital_directory' ordinal='7' />
                   <column datatype='integer' name='conditions_measured' ordinal='8' />
                   <column datatype='integer' name='conditions_worse_than_expected' ordinal='9' />
-                  <column datatype='real' name='avg_excess_readmission_ratio' ordinal='10' />
-                  <column datatype='real' name='max_excess_readmission_ratio' ordinal='11' />
-                  <column datatype='string' name='worst_condition' ordinal='12' />
-                  <column datatype='integer' name='total_discharges' ordinal='13' />
-                  <column datatype='boolean' name='is_consistently_worse' ordinal='14' />
+                  <column datatype='integer' name='conditions_clearly_worse' ordinal='10' />
+                  <column datatype='real' name='avg_excess_readmission_ratio' ordinal='11' />
+                  <column datatype='real' name='max_excess_readmission_ratio' ordinal='12' />
+                  <column datatype='string' name='worst_condition' ordinal='13' />
+                  <column datatype='integer' name='total_discharges' ordinal='14' />
+                  <column datatype='boolean' name='is_consistently_worse' ordinal='15' />
+                  <column datatype='boolean' name='is_consistently_clearly_worse' ordinal='16' />
+                  <column datatype='real' name='payment_adjustment_factor' ordinal='17' />
+                  <column datatype='real' name='penalty_pct' ordinal='18' />
+                  <column datatype='integer' name='peer_group' ordinal='19' />
+                  <column datatype='real' name='est_penalty_dollars' ordinal='20' />
+                  <column datatype='boolean' name='is_consistently_worse_fy2023' ordinal='21' />
+                  <column datatype='boolean' name='is_consistently_worse_both_periods' ordinal='22' />
                 </columns>
               </relation>
             </properties>
@@ -1046,16 +1247,16 @@
     </action>
   </actions>
   <worksheets>
-    <worksheet name='KPI Hospitals'>
-      
+    <worksheet name='KPI Penalties'>
+
       <table>
         <view>
           <datasources><datasource caption='hospitals' name='federated.1szv5fh134rrtk16vnckv0d7h75d' /></datasources>
-          
-          <datasource-dependencies datasource='federated.1szv5fh134rrtk16vnckv0d7h75d'><column caption='Hospitals' datatype='integer' default-format='n#,##0;-#,##0' name='[Calculation_1001]' role='measure' type='quantitative'><calculation class='tableau' formula='COUNTD([facility_id])' /></column><column datatype='string' name='[facility_id]' role='dimension' type='nominal' /><column-instance column='[Calculation_1001]' derivation='User' name='[usr:Calculation_1001:qk]' pivot='key' type='quantitative' /></datasource-dependencies>
-          
-          
-          
+
+          <datasource-dependencies datasource='federated.1szv5fh134rrtk16vnckv0d7h75d'><column caption='Est. penalties' datatype='string' name='[Calculation_1006]' role='measure' type='nominal'><calculation class='tableau' formula='&quot;$&quot; + STR(ROUND(SUM([est_penalty_dollars]) / 1000000)) + &quot;M&quot;' /></column><column datatype='real' name='[est_penalty_dollars]' role='measure' type='quantitative' /><column-instance column='[Calculation_1006]' derivation='User' name='[usr:Calculation_1006:nk]' pivot='key' type='nominal' /></datasource-dependencies>
+
+
+
           <aggregation value='true' />
         </view>
         <style></style>
@@ -1063,26 +1264,26 @@
           <pane selection-relaxation-option='selection-relaxation-allow'>
             <view><breakdown value='auto' /></view>
             <mark class='Text' />
-            <encodings><text column='[federated.1szv5fh134rrtk16vnckv0d7h75d].[usr:Calculation_1001:qk]' /></encodings>
-            <customized-label><formatted-text><run fontname='Tableau Bold' fontsize='28'><![CDATA[<[federated.1szv5fh134rrtk16vnckv0d7h75d].[usr:Calculation_1001:qk]>]]></run><run>Æ&#10;</run><run fontcolor='#555555' fontsize='11'>hospitals in the program</run></formatted-text></customized-label>
+            <encodings><text column='[federated.1szv5fh134rrtk16vnckv0d7h75d].[usr:Calculation_1006:nk]' /></encodings>
+            <customized-label><formatted-text><run fontname='Tableau Bold' fontsize='28'><![CDATA[<[federated.1szv5fh134rrtk16vnckv0d7h75d].[usr:Calculation_1006:nk]>]]></run><run>Æ&#10;</run><run fontcolor='#555555' fontsize='11'>estimated FY 2026</run><run>Æ&#10;</run><run fontcolor='#555555' fontsize='11'>readmission penalties</run></formatted-text></customized-label>
             <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='true' /></style-rule></style>
           </pane>
         </panes>
         <rows></rows>
         <cols></cols>
       </table>
-      <simple-id uuid='{DB04F87F-0FB6-4730-96DC-C04D6FC81D23}' />
+      <simple-id uuid='{2B03D015-71E1-4927-8599-F72D3D0922EE}' />
     </worksheet>
-    <worksheet name='KPI Pct Worse'>
-      
+    <worksheet name='KPI Clearly Worse'>
+
       <table>
         <view>
-          <datasources><datasource caption='readmissions_by_condition' name='federated.0g1v8640f0j7ac1gmtp4m1sgf3uv' /></datasources>
-          
-          <datasource-dependencies datasource='federated.0g1v8640f0j7ac1gmtp4m1sgf3uv'><column caption='Pct ratios worse' datatype='real' default-format='p0.0%' name='[Calculation_2001]' role='measure' type='quantitative'><calculation class='tableau' formula='SUM(IF [is_worse_than_expected] THEN 1 ELSE 0 END) / SUM(IF [has_ratio] THEN 1 ELSE 0 END)' /></column><column datatype='boolean' name='[is_worse_than_expected]' role='dimension' type='nominal' /><column datatype='boolean' name='[has_ratio]' role='dimension' type='nominal' /><column-instance column='[Calculation_2001]' derivation='User' name='[usr:Calculation_2001:qk]' pivot='key' type='quantitative' /></datasource-dependencies>
-          
-          
-          
+          <datasources><datasource caption='hospitals' name='federated.1szv5fh134rrtk16vnckv0d7h75d' /></datasources>
+
+          <datasource-dependencies datasource='federated.1szv5fh134rrtk16vnckv0d7h75d'><column caption='Clearly worse hospitals' datatype='integer' default-format='n#,##0;-#,##0' name='[Calculation_1007]' role='measure' type='quantitative'><calculation class='tableau' formula='SUM(IF [is_consistently_clearly_worse] THEN 1 ELSE 0 END)' /></column><column datatype='boolean' name='[is_consistently_clearly_worse]' role='dimension' type='nominal' /><column-instance column='[Calculation_1007]' derivation='User' name='[usr:Calculation_1007:qk]' pivot='key' type='quantitative' /></datasource-dependencies>
+
+
+
           <aggregation value='true' />
         </view>
         <style></style>
@@ -1090,15 +1291,42 @@
           <pane selection-relaxation-option='selection-relaxation-allow'>
             <view><breakdown value='auto' /></view>
             <mark class='Text' />
-            <encodings><text column='[federated.0g1v8640f0j7ac1gmtp4m1sgf3uv].[usr:Calculation_2001:qk]' /></encodings>
-            <customized-label><formatted-text><run fontname='Tableau Bold' fontsize='28'><![CDATA[<[federated.0g1v8640f0j7ac1gmtp4m1sgf3uv].[usr:Calculation_2001:qk]>]]></run><run>Æ&#10;</run><run fontcolor='#555555' fontsize='11'>of published ratios are worse than expected</run></formatted-text></customized-label>
+            <encodings><text column='[federated.1szv5fh134rrtk16vnckv0d7h75d].[usr:Calculation_1007:qk]' /></encodings>
+            <customized-label><formatted-text><run fontname='Tableau Bold' fontsize='28'><![CDATA[<[federated.1szv5fh134rrtk16vnckv0d7h75d].[usr:Calculation_1007:qk]>]]></run><run>Æ&#10;</run><run fontcolor='#555555' fontsize='11'>clearly worse on all</run><run>Æ&#10;</run><run fontcolor='#555555' fontsize='11'>(about 20 by chance)</run></formatted-text></customized-label>
             <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='true' /></style-rule></style>
           </pane>
         </panes>
         <rows></rows>
         <cols></cols>
       </table>
-      <simple-id uuid='{21FD7FE7-0CC6-45A6-AB27-5C2B8D7CDD44}' />
+      <simple-id uuid='{0BC9A28D-8ECB-4D0A-8BEB-3EADAEE9ED63}' />
+    </worksheet>
+    <worksheet name='KPI Both Periods'>
+
+      <table>
+        <view>
+          <datasources><datasource caption='hospitals' name='federated.1szv5fh134rrtk16vnckv0d7h75d' /></datasources>
+
+          <datasource-dependencies datasource='federated.1szv5fh134rrtk16vnckv0d7h75d'><column caption='Worse in both periods' datatype='integer' default-format='n#,##0;-#,##0' name='[Calculation_1008]' role='measure' type='quantitative'><calculation class='tableau' formula='SUM(IF [is_consistently_worse_both_periods] THEN 1 ELSE 0 END)' /></column><column datatype='boolean' name='[is_consistently_worse_both_periods]' role='dimension' type='nominal' /><column-instance column='[Calculation_1008]' derivation='User' name='[usr:Calculation_1008:qk]' pivot='key' type='quantitative' /></datasource-dependencies>
+
+
+
+          <aggregation value='true' />
+        </view>
+        <style></style>
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view><breakdown value='auto' /></view>
+            <mark class='Text' />
+            <encodings><text column='[federated.1szv5fh134rrtk16vnckv0d7h75d].[usr:Calculation_1008:qk]' /></encodings>
+            <customized-label><formatted-text><run fontname='Tableau Bold' fontsize='28'><![CDATA[<[federated.1szv5fh134rrtk16vnckv0d7h75d].[usr:Calculation_1008:qk]>]]></run><run>Æ&#10;</run><run fontcolor='#555555' fontsize='11'>worse in both periods</run><run>Æ&#10;</run><run fontcolor='#555555' fontsize='11'>(about 17 by chance)</run></formatted-text></customized-label>
+            <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='true' /></style-rule></style>
+          </pane>
+        </panes>
+        <rows></rows>
+        <cols></cols>
+      </table>
+      <simple-id uuid='{0315195E-874B-4781-9D03-E2F568A934E6}' />
     </worksheet>
     <worksheet name='KPI Consistently Worse'>
       
@@ -1118,7 +1346,7 @@
             <view><breakdown value='auto' /></view>
             <mark class='Text' />
             <encodings><text column='[federated.1szv5fh134rrtk16vnckv0d7h75d].[usr:Calculation_1002:qk]' /></encodings>
-            <customized-label><formatted-text><run fontname='Tableau Bold' fontsize='28'><![CDATA[<[federated.1szv5fh134rrtk16vnckv0d7h75d].[usr:Calculation_1002:qk]>]]></run><run>Æ&#10;</run><run fontcolor='#555555' fontsize='11'>hospitals worse than expected on every condition measured</run></formatted-text></customized-label>
+            <customized-label><formatted-text><run fontname='Tableau Bold' fontsize='28'><![CDATA[<[federated.1szv5fh134rrtk16vnckv0d7h75d].[usr:Calculation_1002:qk]>]]></run><run>Æ&#10;</run><run fontcolor='#555555' fontsize='11'>worse on every condition</run><run>Æ&#10;</run><run fontcolor='#555555' fontsize='11'>(about 111 by chance)</run></formatted-text></customized-label>
             <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='true' /></style-rule></style>
           </pane>
         </panes>
@@ -1182,7 +1410,7 @@
       <simple-id uuid='{78DA27C9-6994-4F72-8FAA-F1432DEB5CDE}' />
     </worksheet>
     <worksheet name='Ownership heatmap'>
-      <layout-options><title><formatted-text><run fontname='Tableau Bold' fontsize='11'>Average excess readmission ratio, by ownership and condition</run></formatted-text></title></layout-options>
+      <layout-options><title><formatted-text><run fontname='Tableau Bold' fontsize='11'>Average excess readmission ratio, by ownership and condition. The for-profit gap is small and shrinks after controls</run></formatted-text></title></layout-options>
       <table>
         <view>
           <datasources><datasource caption='readmissions_by_condition' name='federated.0g1v8640f0j7ac1gmtp4m1sgf3uv' /></datasources>
@@ -1209,15 +1437,15 @@
       <simple-id uuid='{E87A5AD0-FB4C-41D1-AED9-662F37B8212A}' />
     </worksheet>
     <worksheet name='Hospital list'>
-      <layout-options><title><formatted-text><run fontname='Tableau Bold' fontsize='11'>The 221 hospitals worse than expected on every condition measured</run></formatted-text></title></layout-options>
+      <layout-options><title><formatted-text><run fontname='Tableau Bold' fontsize='11'>The 58 hospitals clearly worse than expected on every condition, worst first</run></formatted-text></title></layout-options>
       <table>
         <view>
           <datasources><datasource caption='hospitals' name='federated.1szv5fh134rrtk16vnckv0d7h75d' /></datasources>
           
-          <datasource-dependencies datasource='federated.1szv5fh134rrtk16vnckv0d7h75d'><column datatype='string' name='[facility_name]' role='dimension' type='nominal' /><column datatype='string' name='[city]' role='dimension' type='nominal' /><column datatype='string' name='[state]' role='dimension' semantic-role='[State].[Name]' type='nominal' /><column datatype='string' name='[ownership_group]' role='dimension' type='nominal' /><column caption='Star rating' datatype='string' name='[Calculation_1005]' role='dimension' type='nominal'><calculation class='tableau' formula='IF ISNULL([hospital_overall_rating]) THEN &apos;No rating&apos; ELSEIF [hospital_overall_rating] = 1 THEN &apos;1 star&apos; ELSE STR([hospital_overall_rating]) + &apos; stars&apos; END' /></column><column datatype='integer' name='[hospital_overall_rating]' role='dimension' type='ordinal' /><column datatype='integer' name='[conditions_measured]' role='measure' type='quantitative' /><column datatype='string' name='[worst_condition]' role='dimension' type='nominal' /><column datatype='boolean' name='[is_consistently_worse]' role='dimension' type='nominal' /><column caption='Average ratio' datatype='real' default-format='n#,##0.000;-#,##0.000' name='[Calculation_1004]' role='measure' type='quantitative'><calculation class='tableau' formula='AVG([avg_excess_readmission_ratio])' /></column><column datatype='real' name='[avg_excess_readmission_ratio]' role='measure' type='quantitative' /><column-instance column='[facility_name]' derivation='None' name='[none:facility_name:nk]' pivot='key' type='nominal' /><column-instance column='[city]' derivation='None' name='[none:city:nk]' pivot='key' type='nominal' /><column-instance column='[state]' derivation='None' name='[none:state:nk]' pivot='key' type='nominal' /><column-instance column='[ownership_group]' derivation='None' name='[none:ownership_group:nk]' pivot='key' type='nominal' /><column-instance column='[Calculation_1005]' derivation='None' name='[none:Calculation_1005:nk]' pivot='key' type='nominal' /><column-instance column='[conditions_measured]' derivation='None' name='[none:conditions_measured:ok]' pivot='key' type='ordinal' /><column-instance column='[worst_condition]' derivation='None' name='[none:worst_condition:nk]' pivot='key' type='nominal' /><column-instance column='[is_consistently_worse]' derivation='None' name='[none:is_consistently_worse:nk]' pivot='key' type='nominal' /><column-instance column='[Calculation_1004]' derivation='User' name='[usr:Calculation_1004:qk]' pivot='key' type='quantitative' /></datasource-dependencies>
-          <filter class='categorical' column='[federated.1szv5fh134rrtk16vnckv0d7h75d].[none:is_consistently_worse:nk]'><groupfilter function='member' level='[none:is_consistently_worse:nk]' member='true' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' /></filter><filter class='categorical' column='[federated.1szv5fh134rrtk16vnckv0d7h75d].[none:ownership_group:nk]' filter-group='50'><groupfilter function='level-members' level='[none:ownership_group:nk]' user:ui-enumeration='all' user:ui-marker='enumerate' /></filter>
+          <datasource-dependencies datasource='federated.1szv5fh134rrtk16vnckv0d7h75d'><column datatype='string' name='[facility_name]' role='dimension' type='nominal' /><column datatype='string' name='[city]' role='dimension' type='nominal' /><column datatype='string' name='[state]' role='dimension' semantic-role='[State].[Name]' type='nominal' /><column datatype='string' name='[ownership_group]' role='dimension' type='nominal' /><column caption='Star rating' datatype='string' name='[Calculation_1005]' role='dimension' type='nominal'><calculation class='tableau' formula='IF ISNULL([hospital_overall_rating]) THEN &apos;No rating&apos; ELSEIF [hospital_overall_rating] = 1 THEN &apos;1 star&apos; ELSE STR([hospital_overall_rating]) + &apos; stars&apos; END' /></column><column datatype='integer' name='[hospital_overall_rating]' role='dimension' type='ordinal' /><column datatype='integer' name='[conditions_measured]' role='measure' type='quantitative' /><column datatype='string' name='[worst_condition]' role='dimension' type='nominal' /><column datatype='boolean' name='[is_consistently_clearly_worse]' role='dimension' type='nominal' /><column datatype='boolean' name='[is_consistently_worse_both_periods]' role='dimension' type='nominal' /><column datatype='real' name='[est_penalty_dollars]' role='measure' type='quantitative' /><column caption='Est. penalty' datatype='string' name='[Calculation_1009]' role='dimension' type='nominal'><calculation class='tableau' formula='IF ISNULL([est_penalty_dollars]) THEN &apos;n/a&apos; ELSEIF [est_penalty_dollars] &gt;= 1000000 THEN &apos;$&apos; + STR(INT(INT(ROUND([est_penalty_dollars] / 10000)) / 100)) + &apos;.&apos; + RIGHT(&apos;0&apos; + STR(INT(ROUND([est_penalty_dollars] / 10000)) % 100), 2) + &apos;M&apos; ELSE &apos;$&apos; + STR(ROUND([est_penalty_dollars] / 1000)) + &apos;K&apos; END' /></column><column caption='Also worse in FY 2023' datatype='string' name='[Calculation_1010]' role='dimension' type='nominal'><calculation class='tableau' formula='IF [is_consistently_worse_both_periods] THEN &apos;Yes&apos; ELSE &apos;No&apos; END' /></column><column caption='Average ratio' datatype='real' default-format='n#,##0.000;-#,##0.000' name='[Calculation_1004]' role='measure' type='quantitative'><calculation class='tableau' formula='AVG([avg_excess_readmission_ratio])' /></column><column datatype='real' name='[avg_excess_readmission_ratio]' role='measure' type='quantitative' /><column-instance column='[facility_name]' derivation='None' name='[none:facility_name:nk]' pivot='key' type='nominal' /><column-instance column='[city]' derivation='None' name='[none:city:nk]' pivot='key' type='nominal' /><column-instance column='[state]' derivation='None' name='[none:state:nk]' pivot='key' type='nominal' /><column-instance column='[ownership_group]' derivation='None' name='[none:ownership_group:nk]' pivot='key' type='nominal' /><column-instance column='[Calculation_1005]' derivation='None' name='[none:Calculation_1005:nk]' pivot='key' type='nominal' /><column-instance column='[conditions_measured]' derivation='None' name='[none:conditions_measured:ok]' pivot='key' type='ordinal' /><column-instance column='[worst_condition]' derivation='None' name='[none:worst_condition:nk]' pivot='key' type='nominal' /><column-instance column='[is_consistently_clearly_worse]' derivation='None' name='[none:is_consistently_clearly_worse:nk]' pivot='key' type='nominal' /><column-instance column='[Calculation_1009]' derivation='None' name='[none:Calculation_1009:nk]' pivot='key' type='nominal' /><column-instance column='[Calculation_1010]' derivation='None' name='[none:Calculation_1010:nk]' pivot='key' type='nominal' /><column-instance column='[Calculation_1004]' derivation='User' name='[usr:Calculation_1004:qk]' pivot='key' type='quantitative' /></datasource-dependencies>
+          <filter class='categorical' column='[federated.1szv5fh134rrtk16vnckv0d7h75d].[none:is_consistently_clearly_worse:nk]'><groupfilter function='member' level='[none:is_consistently_clearly_worse:nk]' member='true' user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' /></filter><filter class='categorical' column='[federated.1szv5fh134rrtk16vnckv0d7h75d].[none:ownership_group:nk]' filter-group='50'><groupfilter function='level-members' level='[none:ownership_group:nk]' user:ui-enumeration='all' user:ui-marker='enumerate' /></filter>
           <sort class='computed' column='[federated.1szv5fh134rrtk16vnckv0d7h75d].[none:facility_name:nk]' direction='DESC' using='[federated.1szv5fh134rrtk16vnckv0d7h75d].[usr:Calculation_1004:qk]' />
-          <slices><column>[federated.1szv5fh134rrtk16vnckv0d7h75d].[none:is_consistently_worse:nk]</column><column>[federated.1szv5fh134rrtk16vnckv0d7h75d].[none:ownership_group:nk]</column></slices>
+          <slices><column>[federated.1szv5fh134rrtk16vnckv0d7h75d].[none:is_consistently_clearly_worse:nk]</column><column>[federated.1szv5fh134rrtk16vnckv0d7h75d].[none:ownership_group:nk]</column></slices>
           <aggregation value='true' />
         </view>
         <style></style>
@@ -1230,7 +1458,7 @@
             <style><style-rule element='mark'><format attr='mark-labels-show' value='true' /><format attr='mark-labels-cull' value='true' /></style-rule></style>
           </pane>
         </panes>
-        <rows>[federated.1szv5fh134rrtk16vnckv0d7h75d].[none:facility_name:nk] / [federated.1szv5fh134rrtk16vnckv0d7h75d].[none:city:nk] / [federated.1szv5fh134rrtk16vnckv0d7h75d].[none:state:nk] / [federated.1szv5fh134rrtk16vnckv0d7h75d].[none:ownership_group:nk] / [federated.1szv5fh134rrtk16vnckv0d7h75d].[none:Calculation_1005:nk] / [federated.1szv5fh134rrtk16vnckv0d7h75d].[none:conditions_measured:ok] / [federated.1szv5fh134rrtk16vnckv0d7h75d].[none:worst_condition:nk]</rows>
+        <rows>[federated.1szv5fh134rrtk16vnckv0d7h75d].[none:facility_name:nk] / [federated.1szv5fh134rrtk16vnckv0d7h75d].[none:state:nk] / [federated.1szv5fh134rrtk16vnckv0d7h75d].[none:ownership_group:nk] / [federated.1szv5fh134rrtk16vnckv0d7h75d].[none:Calculation_1005:nk] / [federated.1szv5fh134rrtk16vnckv0d7h75d].[none:conditions_measured:ok] / [federated.1szv5fh134rrtk16vnckv0d7h75d].[none:Calculation_1010:nk] / [federated.1szv5fh134rrtk16vnckv0d7h75d].[none:Calculation_1009:nk]</rows>
         <cols></cols>
       </table>
       <simple-id uuid='{ADC57937-FFD4-4244-9E83-E83270FCBF44}' />
@@ -1240,9 +1468,9 @@
     <dashboard name='Readmissions Dashboard'>
       <style />
       <size maxheight='900' maxwidth='1200' minheight='900' minwidth='1200' />
-      <zones><zone h='100000' id='2' type-v2='layout-basic' w='100000' x='0' y='0'><zone h='100000' id='24' param='vert' type-v2='layout-flow' w='100000' x='0' y='0'><zone fixed-size='75' is-fixed='true' h='8333' id='12' type-v2='text' w='100000' x='0' y='0'><formatted-text><run fontname='Tableau Bold' fontsize='15'>221 hospitals are worse than expected on every readmission measure. Low star ratings and for-profit ownership are the common threads.</run><run>Æ&#10;</run><run fontcolor='#555555' fontsize='10'>30-day readmissions for 6 conditions, Medicare patients, July 2021 to June 2024. Source: CMS Hospital Readmissions Reduction Program. Orange = more readmissions than expected, blue = fewer.</run></formatted-text></zone><zone fixed-size='100' is-fixed='true' h='11111' id='16' param='horz' type-v2='layout-flow' w='100000' x='0' y='8333'><zone fixed-size='280' is-fixed='true' h='11111' id='13' name='KPI Hospitals' show-title='false' w='23333' x='0' y='8333' /><zone fixed-size='280' is-fixed='true' h='11111' id='14' name='KPI Pct Worse' show-title='false' w='23333' x='23333' y='8333' /><zone fixed-size='280' is-fixed='true' h='11111' id='15' name='KPI Consistently Worse' show-title='false' w='23333' x='46666' y='8333' /><zone fixed-size='360' is-fixed='true' h='11111' id='11' mode='dropdown' name='Map' param='[federated.1szv5fh134rrtk16vnckv0d7h75d].[none:ownership_group:nk]' type-v2='filter' w='30000' x='69999' y='8333' /></zone><zone fixed-size='330' is-fixed='true' h='36667' id='19' param='horz' type-v2='layout-flow' w='100000' x='0' y='19444'><zone fixed-size='660' is-fixed='true' h='36667' id='17' name='Map' w='55000' x='0' y='19444' /><zone h='36667' id='18' name='Stars' w='45000' x='55000' y='19444' /></zone><zone fixed-size='320' is-fixed='true' h='35556' id='22' param='horz' type-v2='layout-flow' w='100000' x='0' y='56111'><zone fixed-size='520' is-fixed='true' h='35556' id='20' name='Ownership heatmap' w='43333' x='0' y='56111' /><zone h='35556' id='21' name='Hospital list' w='56667' x='43333' y='56111' /></zone><zone fixed-size='75' is-fixed='true' h='8333' id='23' type-v2='text' w='100000' x='0' y='91667'><formatted-text><run fontcolor='#555555' fontsize='9'>Excess readmission ratio = predicted / expected readmissions. Above 1.0 means more readmissions than expected for that hospital's patients. Hospitals with fewer than 25 cases for a condition have no ratio; state and star charts include hospitals measured on at least 3 conditions. Patterns shown are associations, not causes. Click a state to filter the hospital list. Code and method: github.com/aagyemang6/cms-readmissions-pipeline</run></formatted-text></zone></zone></zone></zones>
+      <zones><zone h='100000' id='2' type-v2='layout-basic' w='100000' x='0' y='0'><zone h='100000' id='24' param='vert' type-v2='layout-flow' w='100000' x='0' y='0'><zone fixed-size='75' is-fixed='true' h='8333' id='12' type-v2='text' w='100000' x='0' y='0'><formatted-text><run fontname='Tableau Bold' fontsize='15'>Readmission penalties will cost hospitals an estimated $336M in FY 2026. 58 hospitals are clearly worse than expected on every measure, and low star ratings are the strongest signal.</run><run>Æ&#10;</run><run fontcolor='#555555' fontsize='10'>3,055 hospitals, 30-day readmissions for 6 conditions, Medicare patients, July 2021 to June 2024. Source: CMS HRRP and IPPS final rules. Orange = more readmissions than expected, blue = fewer.</run></formatted-text></zone><zone fixed-size='100' is-fixed='true' h='11111' id='16' param='horz' type-v2='layout-flow' w='100000' x='0' y='8333'><zone fixed-size='210' is-fixed='true' h='11111' id='13' name='KPI Penalties' show-title='false' w='17500' x='0' y='8333' /><zone fixed-size='210' is-fixed='true' h='11111' id='15' name='KPI Consistently Worse' show-title='false' w='17500' x='17500' y='8333' /><zone fixed-size='210' is-fixed='true' h='11111' id='14' name='KPI Clearly Worse' show-title='false' w='17500' x='35000' y='8333' /><zone fixed-size='210' is-fixed='true' h='11111' id='25' name='KPI Both Periods' show-title='false' w='17500' x='52500' y='8333' /><zone fixed-size='360' is-fixed='true' h='11111' id='11' mode='dropdown' name='Map' param='[federated.1szv5fh134rrtk16vnckv0d7h75d].[none:ownership_group:nk]' type-v2='filter' w='30000' x='69999' y='8333' /></zone><zone fixed-size='330' is-fixed='true' h='36667' id='19' param='horz' type-v2='layout-flow' w='100000' x='0' y='19444'><zone fixed-size='660' is-fixed='true' h='36667' id='17' name='Map' w='55000' x='0' y='19444' /><zone h='36667' id='18' name='Stars' w='45000' x='55000' y='19444' /></zone><zone fixed-size='320' is-fixed='true' h='35556' id='22' param='horz' type-v2='layout-flow' w='100000' x='0' y='56111'><zone fixed-size='520' is-fixed='true' h='35556' id='20' name='Ownership heatmap' w='43333' x='0' y='56111' /><zone h='35556' id='21' name='Hospital list' w='56667' x='43333' y='56111' /></zone><zone fixed-size='75' is-fixed='true' h='8333' id='23' type-v2='text' w='100000' x='0' y='91667'><formatted-text><run fontcolor='#555555' fontsize='9'>Excess readmission ratio = predicted / expected readmissions. Above 1.0 means more readmissions than expected for that hospital's patients. Hospitals with fewer than 25 cases for a condition have no ratio; state and star charts include hospitals measured on at least 3 conditions. Penalty = (1 - payment adjustment factor) x estimated base operating payments. Clearly worse = every ratio above 1.03. Both periods = FY 2023 and FY 2026, which share no discharges. Chance counts come from a permutation test. Associations, not causes. Click a state to filter the hospital list. Code and method: github.com/aagyemang6/cms-readmissions-pipeline</run></formatted-text></zone></zone></zone></zones>
       <simple-id uuid='{968B6A85-F4DB-49AF-870E-FE47E0AAC2E9}' />
     </dashboard>
   </dashboards>
-  <windows source-height='30'><window class='worksheet' name='KPI Hospitals'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{8CDEDE37-3E20-4AA3-9084-3EAA1518C1FD}' /></window><window class='worksheet' name='KPI Pct Worse'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{B96F7645-2AC2-4B02-90DF-00EED00EE880}' /></window><window class='worksheet' name='KPI Consistently Worse'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{853BF0A9-6DD6-4D62-82D5-1913181B225E}' /></window><window class='worksheet' name='Map'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{C95EC35C-13F9-4F96-9DAD-034B6B76809E}' /></window><window class='worksheet' name='Stars'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{FC7A3D21-B27C-4CCC-9D24-D443E843F491}' /></window><window class='worksheet' name='Ownership heatmap'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{3B26452E-FA14-4926-8FD2-B5666068A3AE}' /></window><window class='worksheet' name='Hospital list'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{23CF60F2-4E53-496C-B8BA-E8892B32A3FF}' /></window><window class='dashboard' maximized='true' name='Readmissions Dashboard'><viewpoints><viewpoint name='KPI Hospitals'><zoom type='entire-view' /></viewpoint><viewpoint name='KPI Pct Worse'><zoom type='entire-view' /></viewpoint><viewpoint name='KPI Consistently Worse'><zoom type='entire-view' /></viewpoint><viewpoint name='Map'><zoom type='entire-view' /></viewpoint><viewpoint name='Stars'><zoom type='entire-view' /></viewpoint><viewpoint name='Ownership heatmap'><zoom type='entire-view' /></viewpoint><viewpoint name='Hospital list'><zoom type='fit-width' /></viewpoint></viewpoints><active id='-1' /><simple-id uuid='{343A9A59-4A9D-4587-9157-E895699DC4FE}' /></window></windows>
+  <windows source-height='30'><window class='worksheet' name='KPI Penalties'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{967A3C3F-1036-4D87-B1CB-517C6B2F1FE4}' /></window><window class='worksheet' name='KPI Clearly Worse'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{CDB85769-4C8B-4E07-BAE6-B032A7F398C1}' /></window><window class='worksheet' name='KPI Both Periods'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{18A632E7-E161-4DF8-9A5E-29CDF0D2F3DB}' /></window><window class='worksheet' name='KPI Consistently Worse'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{853BF0A9-6DD6-4D62-82D5-1913181B225E}' /></window><window class='worksheet' name='Map'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{C95EC35C-13F9-4F96-9DAD-034B6B76809E}' /></window><window class='worksheet' name='Stars'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{FC7A3D21-B27C-4CCC-9D24-D443E843F491}' /></window><window class='worksheet' name='Ownership heatmap'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{3B26452E-FA14-4926-8FD2-B5666068A3AE}' /></window><window class='worksheet' name='Hospital list'><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge></cards><simple-id uuid='{23CF60F2-4E53-496C-B8BA-E8892B32A3FF}' /></window><window class='dashboard' maximized='true' name='Readmissions Dashboard'><viewpoints><viewpoint name='KPI Penalties'><zoom type='entire-view' /></viewpoint><viewpoint name='KPI Clearly Worse'><zoom type='entire-view' /></viewpoint><viewpoint name='KPI Both Periods'><zoom type='entire-view' /></viewpoint><viewpoint name='KPI Consistently Worse'><zoom type='entire-view' /></viewpoint><viewpoint name='Map'><zoom type='entire-view' /></viewpoint><viewpoint name='Stars'><zoom type='entire-view' /></viewpoint><viewpoint name='Ownership heatmap'><zoom type='entire-view' /></viewpoint><viewpoint name='Hospital list'><zoom type='fit-width' /></viewpoint></viewpoints><active id='-1' /><simple-id uuid='{343A9A59-4A9D-4587-9157-E895699DC4FE}' /></window></windows>
 </workbook>

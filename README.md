@@ -55,10 +55,10 @@ CMS CSV files  ->  load_cms.py  ->  BigQuery (cms_raw)  ->  dbt staging  ->  dbt
    - `agg_hospital_readmissions`: one row per hospital in the program (3,055 rows), with its conditions rolled up, attributes, penalty and FY 2023 flag attached, for the dashboard.
 4. **Analyze.** SQL in `analyses/`, one file per question, versioned with the project. `analyses/ownership_regression.py` fits a weighted regression with standard errors clustered by hospital, to test whether the ownership gap survives other explanations. `analyses/chance_baseline.py` runs a permutation test (1,000 shuffles, fixed seed) on the dashboard exports to measure how many consistently worse hospitals chance alone would produce.
 5. **Visualize.** A one-page Tableau dashboard ([live on Tableau Public](https://public.tableau.com/app/profile/anthony.agyemang/viz/us_hospital_readmissions/ReadmissionsDashboard); workbook in `dashboard/us_hospital_readmissions.twb`) for a hospital quality or operations leader:
-   - **Three headline numbers:** 3,055 hospitals in the program, 48.1% of published ratios worse than expected, and 221 hospitals worse than expected on every condition measured.
+   - **Four headline numbers:** $336 million in estimated FY 2026 penalties; 221 hospitals worse than expected on every condition (about 111 by chance); 58 clearly worse (about 20 by chance); and 32 worse on every condition in both FY 2023 and FY 2026 (about 17 by chance).
    - **A state map** and **a star rating chart** showing readmissions above or below expected, in orange and blue around "as expected".
-   - **An ownership by condition heatmap,** where the for-profit row is the highest in every column.
-   - **The list of the 221 consistently worse hospitals,** worst first. Clicking a state on the map filters the list, and an ownership filter applies to the map, star chart and list.
+   - **An ownership by condition heatmap,** where the for-profit row is the highest in every column, with a note that the gap is small and shrinks after controls.
+   - **The list of the 58 clearly worse hospitals,** worst first, with each one's estimated penalty and whether it was also worse in FY 2023. Clicking a state on the map filters the list, and an ownership filter applies to the map, star chart and list.
    - Every number matches the SQL analysis in `analyses/`.
 
 ## Data quality notes
