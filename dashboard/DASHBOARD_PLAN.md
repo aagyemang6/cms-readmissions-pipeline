@@ -86,6 +86,6 @@ If a number doesn't match, the usual cause is a missing `conditions_measured >= 
 
 ## Publishing
 
-1. Save the workbook as `dashboard/cms_readmissions_dashboard.twbx` in this project.
+1. File > Export Packaged Workbook, and save it as `dashboard/us_hospital_readmissions.twbx`. Use the packaged `.twbx`, not a plain `.twb`: Tableau Public needs the data extracts, and a `.twb` only points to temporary copies that Tableau deletes.
 2. File > Save to Tableau Public. Sign in or create a free Tableau Public account.
 3. Copy the published URL for the README and resume.
